@@ -19,7 +19,7 @@
 </blockquote>
 
 <p align="center">
-  <a href="#agent-skill">Install</a> · <a href="#try-it">Try it</a> · <a href="docs/alpha.md">0.2.0&nbsp;alpha</a> · <a href="docs/program.md">CLI</a> · <a href="#light-at-three-sizes">Light</a>
+  <a href="#agent-skill">Install</a> · <a href="https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1">0.2.0&nbsp;alpha.1</a> · <a href="#light-at-three-sizes">Light</a> · <a href="#docs">Docs</a> · <a href="LICENSE">MIT</a>
 </p>
 
 <p align="center">
@@ -31,15 +31,16 @@
 <p align="center">
   <a href="#agent-skill"><strong>To install, just point your agent to this page.</strong></a><br>
   Then type <code>/pixel XXX</code> in Claude Code or <code>$pixel XXX</code> in Codex.<br>
-  For best results, we recommend <strong>Astra 6.3</strong>, <strong>Opus 5.6</strong> or <strong>Sonnet 5.6</strong>.
+  For best results, I recommend <strong>Astra 6.3</strong>, <strong>Opus 5.6</strong> or <strong>Sonnet 5.6</strong>.
 </p>
 
 <p align="center">
-  <strong>What we’re tackling</strong><br>
+  <strong>What I’m tackling</strong><br>
   Inconsistent art &nbsp;·&nbsp; Mixed pixel sizes<br>
-  Sliding feet &nbsp;·&nbsp; Broken parallax<br>
-  Flat lighting &nbsp;·&nbsp; Static shadows<br>
-  Rain through roofs &nbsp;·&nbsp; Snow indoors
+  Inconsistent palettes &nbsp;·&nbsp; Flat lighting<br>
+  Sliding feet &nbsp;·&nbsp; Jittery animation<br>
+  Flickering outlines &nbsp;·&nbsp; Broken parallax<br>
+  Static shadows &nbsp;·&nbsp; Rain through roofs
 </p>
 
 <p align="center">
@@ -55,7 +56,7 @@
 
 At the parry, the fight freezes and the camera turns to show the stage in profile. Watch the red light cross the fox’s mask. The highlights and shadows move while the drawing stays still.
 
-**Every scene makes the next one easier.** When we solve a problem in a scene, we turn the solution into a tool you can reuse. The same [hand socket](docs/game.md#give-each-light-a-home) that keeps a lantern in place can hold a sword or a fishing rod through an entire walk cycle.
+**Every scene makes the next one easier.** When I solve a problem in one scene, I turn the fix into a tool you can use in the next. The same [hand socket](docs/game.md#give-each-light-a-home) that keeps a lantern in place can hold a sword or a fishing rod through an entire walk cycle.
 
 ## Agent skill
 
@@ -151,7 +152,7 @@ Use the member name from your inventory. With a matching Aseprite file or export
 
 The fox stands on a flat cutout. The paving runs back to the railing. The sky sits behind both. Turn the scene sideways and you can see which drawings stand upright, which lie flat and where the shadows fall.
 
-We made the camera move for this film. In a game, the stage keeps the camera fixed to the pixel grid. Moon Gate is a studio demo. To run a scene and edit its source, try the [first room](docs/game.md).
+I moved the camera for this film. In a game, the stage keeps the camera fixed to the pixel grid. Moon Gate is a studio demo. To run a scene and edit its source, try the [first room](docs/game.md).
 
 ## Fix a pixel once
 
@@ -218,8 +219,40 @@ See the [alpha notes](docs/alpha.md) for renderer limits and experimental featur
 
 **Spin Cycle** catches the instant Miso’s paw meets a soap bubble. In **Bigger Fish**, the whale lights up the water all the way to Kip’s fishing line.
 
+## Docs
+
+| Start here | What you can do |
+| --- | --- |
+| [Install Wet Pixels](docs/install.md) | Set up the skill in one project or run the program on its own. |
+| [Commands and examples](docs/program.md) | Import a pack, inspect timing and export sprites for any engine. |
+| [Your first room](docs/game.md) | Give a moving hand a lamp and make a planted foot leave a print. |
+| [Corrections](docs/corrections.md) | Trace a pixel, preview the poses a change would affect and undo it. |
+| [Light](docs/light.md) · [Weather](docs/weather.md) · [Depth](docs/ranks.md) | Try the experimental controls and see where they still need work. |
+| [Stage API](skills/pixel/scripts/wet_pixels/addons/wet_pixels/README.md) · [Save and replay](docs/state.md) | Run a stage in Godot and restore a scene in motion. |
+| [Accessibility](ACCESSIBILITY.md) | Find still previews, keyboard controls and known limits. |
+| [Security](SECURITY.md) | See which files the tools touch and how to verify a download. |
+| [Contributing in depth](docs/contributing.md) | Find the code behind a change and choose what to test. |
+
+## Contributing
+
+[Show me what you made](https://github.com/DeadInternetStudios/wet-pixels/issues/new?template=built-with.yml), [ask a question](https://github.com/DeadInternetStudios/wet-pixels/discussions) or [report a bug or contribute a fix](CONTRIBUTING.md). If a character slips for one frame, tell me which foot and which frame. That’s often enough to start.
+
+Please follow the [Contributor Covenant](CODE_OF_CONDUCT.md). Use the [private reporting instructions](SECURITY.md) for security issues.
+
+## Sponsors wanted
+
+I’m **numbers**, the creator of Wet Pixels. Sponsorship helps me test how a scene looks and runs on different hardware and keep the tools free.
+
+[Sponsor Dead Internet Studios](https://github.com/sponsors/DeadInternetStudios) or [email me](mailto:numbers@deadinternet.com) about sponsoring Wet Pixels.
+
+## Credits
+
+I maintain Wet Pixels with help from [contributors](https://github.com/DeadInternetStudios/wet-pixels/graphs/contributors), reviewers and artists who share examples. Thank you for catching the details I miss.
+
+[MIT license](LICENSE) · [Artwork and third-party credits](NOTICE.md)
+
 <p align="center">
-  <sub><a href="./docs/install.md">Install</a>&nbsp;· <a href="./docs/program.md">Commands</a>&nbsp;· <a href="./skills/pixel/scripts/wet_pixels/addons/wet_pixels/README.md">Stage&nbsp;API</a>&nbsp;· <a href="./VERIFY.md">Checks</a>&nbsp;· <a href="./CONTRIBUTING.md">Contribute</a>&nbsp;· <a href="./NOTICE.md">Credits&nbsp;and&nbsp;terms</a></sub>
+  <sub><a href="#try-it">Try&nbsp;it</a>&nbsp;· <a href="./docs/program.md">CLI</a>&nbsp;· <a href="./VERIFY.md">Checks</a>&nbsp;· <a href="./CONTRIBUTING.md">Contribute</a>&nbsp;· <a href="./SECURITY.md">Security</a>&nbsp;· <a href="./CODE_OF_CONDUCT.md">Conduct</a></sub>
 </p>
 
 <p align="center">

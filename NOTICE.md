@@ -1,5 +1,13 @@
 # Credits and scope
 
+I’m **numbers**. I maintain Wet Pixels under Dead Internet Studios. Thank you to everyone who [contributes code and documentation](https://github.com/DeadInternetStudios/wet-pixels/graphs/contributors), reviews changes, reports a bug or shares a test scene.
+
+## Software and documentation
+
+Wet Pixels is available under the [MIT license](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software. The [code of conduct](CODE_OF_CONDUCT.md#attribution) has its own CC BY-SA 4.0 terms.
+
+## Tools and third-party credits
+
 Wet Pixels uses [Pillow](https://python-pillow.org/) for image files and [Godot](https://godotengine.org/) for the interactive runtime and lit captures. Install these dependencies separately. The program, skill and add-on archives contain no Godot executable.
 
 The Compatibility color conversion in [stage.gdshader](skills/pixel/scripts/wet_pixels/addons/wet_pixels/stage.gdshader) uses coefficients from the [Godot tone mapping shader](https://github.com/godotengine/godot/blob/master/drivers/gles3/shaders/tonemap_inc.glsl). The WebP reader and exporter follow the [WebP container format](https://developers.google.com/speed/webp/docs/riff_container).
@@ -19,4 +27,4 @@ files. Preserve the relevant credits and source records in your private working 
 
 The first room example draws its own art from source. An HTML file created by the exporter embeds the local Godot Web runtime and its notices. Press **?** in the player to read them. Artwork credits stay with the author.
 
-This source snapshot includes no project license. The code and the artwork have separate release decisions.
+The MIT license covers the software and its documentation. The studio films, stills, preview animations and brand artwork remain separate. Please ask before reusing them in a game or another project. Using Wet Pixels does not give the project any rights to your own artwork.

@@ -151,6 +151,19 @@ class CoreReleaseTests(unittest.TestCase):
             },
         )
 
+    def test_release_archives_include_the_root_license(self):
+        package(self.output)
+        root_license = (ROOT / "LICENSE").read_bytes()
+        members = {
+            "wet-pixels-source.zip": "wet-pixels/LICENSE",
+            "pixel.zip": "pixel/scripts/wet_pixels/addons/wet_pixels/LICENSE",
+            "wet-pixels-godot.zip": "addons/wet_pixels/LICENSE",
+            "wet-pixels.zip": "wet_pixels/addons/wet_pixels/LICENSE",
+        }
+        for name, member in members.items():
+            with self.subTest(archive=name), ZipFile(self.output / name) as archive:
+                self.assertEqual(archive.read(member), root_license)
+
     def test_installer_matches_packaged_skill(self):
         package(self.output, root=self.checkout)
         project = self.scratch / "game project"

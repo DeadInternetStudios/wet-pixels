@@ -6,7 +6,7 @@
 
 The fox stands on a flat cutout. The paving runs back to the railing. The sky sits behind both. Turn the scene sideways and you can see which drawings stand upright, which lie flat and where the shadows fall.
 
-We made the camera move for this film. In a game, the stage keeps the camera fixed to the pixel grid. Moon Gate is a studio demo. To run a scene and edit its source, try the [first room](docs/game.md).
+I moved the camera for this film. In a game, the stage keeps the camera fixed to the pixel grid. Moon Gate is a studio demo. To run a scene and edit its source, try the [first room](docs/game.md).
 
 ## Fix a pixel once
 

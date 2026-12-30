@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in Wet Pixels went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Don't attach purchased or private art, credentials or sensitive logs.
+        Share captures only when you have permission to do so.
+        Found a security problem? [Report it privately](https://github.com/DeadInternetStudios/wet-pixels/security/advisories/new)
+  - type: input
+    id: command
+    attributes:
+      label: What did you do?
+      description: A sanitized command or a short description
+      placeholder: pixel proof build/ghost --scale 3 -o build/proof.png
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened instead?
+      description: Describe the error without sensitive logs
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: Wet Pixels version, operating system and Godot version if relevant
+    validations:
+      required: false
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostic excerpt
+      description: Optional output from pixel doctor, with credentials, private data and paths removed
+      render: text
+    validations:
+      required: false

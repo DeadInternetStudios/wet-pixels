@@ -1,18 +1,52 @@
 # Contributing to Wet Pixels
 
-Start with the smallest reproducible input. For registration bugs a tiny opaque mark and a few transparent cells often explain more than an entire character. For lighting bugs include the plan, native size, Godot version, renderer, GPU, and the precise time in milliseconds. Use a substitute when the real art is private.
+I’m numbers. I maintain Wet Pixels, and contributors help me build, test and review it. If a foot slides for one frame or the wrong pixels light up, showing me exactly when it happens is a useful contribution.
 
-## Run a change
+## Where to start
 
-1. Set up Python and Pillow using [Install](docs/install.md). Use `python pixel.py` to run the checkout directly.
-2. Add a regression test for the observable behavior. Keep the fixture local to the test. Avoid depending on the artist's files, a particular desktop path or an online service.
-3. For renderer changes inspect the [graphics check](VERIFY.md#graphics-check) at native size. Check the lit and unlit states, the transition itself and the frame just before it.
-4. If you add a program file, test or document, include its path in [tools/core-files.txt](tools/core-files.txt). The public source, standalone program and installed skill must work away from the development checkout.
-5. Follow [verification](VERIFY.md) from a fresh release folder. State which operating systems, Godot versions and export paths you actually tested.
+| You want to… | Start here |
+| --- | --- |
+| Ask how to do something | [Ask in Discussions](https://github.com/DeadInternetStudios/wet-pixels/discussions/categories/q-a) |
+| Show a wrong result | [Report a bug](https://github.com/DeadInternetStudios/wet-pixels/issues/new?template=bug.yml) |
+| Explain where a command or agent stopped | [Report a failed run](https://github.com/DeadInternetStudios/wet-pixels/issues/new?template=failed-run.yml) |
+| Report a barrier | [Accessibility](ACCESSIBILITY.md) |
+| Suggest a new tool | [Describe the problem](https://github.com/DeadInternetStudios/wet-pixels/issues/new?template=feature.yml) |
+| Share a game, scene or tool | [Built with Wet Pixels](https://github.com/DeadInternetStudios/wet-pixels/issues/new?template=built-with.yml) |
 
-Keep source artwork and game logic independent. A change to the stage must preserve native pixel pitch, alpha holes, animation holds and existing registration unless the author explicitly changes them. Never include third-party packs, payment records, local paths or private project archives in a bug report or contribution.
+If you’d like to help cover the cost of testing across hardware, you can also [sponsor Dead Internet Studios](https://github.com/sponsors/DeadInternetStudios).
 
-The core is in `skills/pixel/scripts/wet_pixels`. `cli.py` defines the commands. `stage_plan.py` writes the editable input. `stage.py` compiles it, `stage_paint.py` packs registered maps, and `stage_transfer.py` samples surfaces for indirect lighting. `addons/wet_pixels` contains the Godot runtime. The optional [skill](skills/pixel/SKILL.md) calls the same program.
+Issues and discussions are public. Use the private channels in the [security policy](SECURITY.md) or [code of conduct](CODE_OF_CONDUCT.md#reporting-an-issue) for sensitive reports.
+
+## Show the smallest scene that breaks
+
+For a misplaced sprite, one opaque mark and a few transparent cells can explain more than a whole character. For a lighting bug, give the frame time in milliseconds, native size, renderer, GPU and Godot version. Two pictures of the same pose under different lights help isolate the change.
+
+Replace private artwork with something you can share. Leave out purchased packs, receipts, credentials, personal paths and raw agent transcripts.
+
+## Try a fix
+
+A small fix can go straight to a pull request. For a larger change, open a discussion first so we can agree on the problem and a way to test it.
+
+After [installing from source](docs/install.md#from-the-source-folder), run these commands from the repository root with the environment active.
+
+```sh
+python pixel.py doctor
+python -m unittest discover -s tests -p "test_wet_pixels_stage_parts.py" -v
+```
+
+The second command checks how painted layers fit together. Pick the test file closest to your change. For a bug, reproduce the failure first and keep the fixture small enough to run without someone else’s art library.
+
+## Open a pull request
+
+Explain what a user saw, what changed and how you checked it. If motion changed, include a short clip or the relevant frames at native scale. Tell reviewers which platforms and export paths you actually tried.
+
+The [contributor guide](docs/contributing.md) maps the source files to the checks. The [verification guide](VERIFY.md) covers the full release. If a check needs hardware you don’t have, say which part remains untested.
+
+## Working together
+
+Please follow the [Contributor Covenant](CODE_OF_CONDUCT.md). Keep feedback about the work and give the person on the other end enough detail to act on it.
+
+Contributions to the software and documentation are under the [MIT license](LICENSE). Only submit material you have the right to share. See [credits and scope](NOTICE.md) for the separate terms that apply to other material.
 
 ## Update the README
 

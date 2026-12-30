@@ -27,6 +27,8 @@ The Python distribution is `wet-pixels`. Import it as `wet_pixels`. The commands
 
 ## From a ZIP
 
+[Download Wet Pixels 0.2.0 alpha.1](https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1). Choose one of the four ZIPs below. Each includes the [MIT license](../LICENSE). The program still reports `Wet Pixels 0.2.0`.
+
 | File | How to use it |
 | --- | --- |
 | `wet-pixels-source.zip` | Extract, enter `wet-pixels` and follow the source installation above. |
@@ -40,7 +42,7 @@ If you received checksums with the archives, compare them before extracting. For
 
 Point your agent to the README and ask it to install the [pixel skill](../skills/pixel/SKILL.md) in the current project. The skill includes the Python program. It works in an empty folder too.
 
-For best results, we recommend Astra 6.3, Opus 5.6 or Sonnet 5.6. Choose the install path by the app you use. The program itself runs locally with Python and Pillow.
+For best results, I recommend Astra 6.3, Opus 5.6 or Sonnet 5.6. Choose the install path by the app you use. The program itself runs locally with Python and Pillow.
 
 ### Setup for agents
 

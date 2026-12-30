@@ -59,14 +59,15 @@
     },
     { "name": "light", "file": "readme/light.md" },
     { "name": "studio", "file": "readme/studio.md" },
+    { "name": "community", "file": "readme/community.md" },
     {
       "links": [
-        { "label": "Install", "href": "./docs/install.md" },
-        { "label": "Commands", "href": "./docs/program.md" },
-        { "label": "Stage API", "href": "./skills/pixel/scripts/wet_pixels/addons/wet_pixels/README.md" },
+        { "label": "Try it", "href": "#try-it" },
+        { "label": "CLI", "href": "./docs/program.md" },
         { "label": "Checks", "href": "./VERIFY.md" },
         { "label": "Contribute", "href": "./CONTRIBUTING.md" },
-        { "label": "Credits and terms", "href": "./NOTICE.md" }
+        { "label": "Security", "href": "./SECURITY.md" },
+        { "label": "Conduct", "href": "./CODE_OF_CONDUCT.md" }
       ]
     }
   ]

@@ -1,4 +1,8 @@
-# Wet Pixels 0.2.0 alpha
+# Wet Pixels 0.2.0 alpha.1
+
+[Download the alpha](https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1) · [Install](install.md) · [Check a download](../SECURITY.md#check-a-release)
+
+This update adds the MIT notice to all four ZIPs, the [Contributor Covenant](../CODE_OF_CONDUCT.md) and guides for [accessibility](../ACCESSIBILITY.md), [security](../SECURITY.md) and [contributing](../CONTRIBUTING.md). The compiler and Godot runtime are unchanged. `pixel --version` still reports `Wet Pixels 0.2.0`.
 
 The alpha adds a way to reuse painted pixels across poses and trace a visible pixel back to
 its drawing. It also includes a live viewer, corrections and a save API. [Export a sprite sheet](program.md#export-a-sprite-for-any-engine) with Python and Pillow
@@ -44,10 +48,9 @@ comparison and for drawings with separate maps, fabric or soft edges.
 
 ## Distribution
 
-[Installation](install.md) covers the source, Python program, Godot add-on and Codex skill.
+[Installation](install.md) covers the source, Python program, Godot add-on and agent skill for Claude Code and Codex.
 The source archive includes both videos, the three stills, editable examples and tests.
 The Python program needs Pillow. The game runs in Godot without Python. Use the Compatibility
 renderer in Godot 4.8 stable. Lit captures require a graphics device.
 
-This snapshot has no project license. See [credits and scope](../NOTICE.md) and the
-[verification guide](../VERIFY.md).
+The software and its documentation use the [MIT license](../LICENSE). See [credits and artwork terms](../NOTICE.md) and the [verification guide](../VERIFY.md).

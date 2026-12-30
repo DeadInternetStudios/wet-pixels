@@ -1,0 +1,46 @@
+name: Failed run
+description: A Wet Pixels command or agent task stopped or did not finish as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Don't attach purchased or private art, credentials or sensitive logs.
+        Share captures only when you have permission to do so.
+        Found a security problem? [Report it privately](https://github.com/DeadInternetStudios/wet-pixels/security/advisories/new)
+  - type: textarea
+    id: goal
+    attributes:
+      label: What was the run meant to do?
+      description: A short description is enough
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened and where did it stop?
+      description: Summarize the result without sensitive logs
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: Wet Pixels version, operating system, and agent or Godot version if relevant
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I reproduce it?
+      description: Share a minimal example if you can
+    validations:
+      required: false
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostic excerpts
+      description: Optional output from pixel doctor, with credentials, private data and paths removed
+      render: text
+    validations:
+      required: false

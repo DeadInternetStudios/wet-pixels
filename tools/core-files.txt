@@ -1,11 +1,23 @@
 # Reviewed paths only. Add new core files here when they are ready to ship.
 .gitattributes
+.github/ISSUE_TEMPLATE/accessibility.yml
+.github/ISSUE_TEMPLATE/bug.yml
+.github/ISSUE_TEMPLATE/built-with.yml
+.github/ISSUE_TEMPLATE/config.yml
+.github/ISSUE_TEMPLATE/failed-run.yml
+.github/ISSUE_TEMPLATE/feature.yml
+.github/pull_request_template.md
 .gitignore
+ACCESSIBILITY.md
+CODE_OF_CONDUCT.md
 CONTRIBUTING.md
+LICENSE
 NOTICE.md
 README.md
+SECURITY.md
 VERIFY.md
 docs/alpha.md
+docs/contributing.md
 docs/corrections.md
 docs/game.md
 docs/img/brand/social-preview.png
@@ -46,6 +58,7 @@ pixel.py
 pyproject.toml
 readme.spec.json
 readme/claims.json
+readme/community.md
 readme/intro.md
 readme/light.md
 readme/mark.png
@@ -58,6 +71,7 @@ skills/pixel/scripts/layers.py
 skills/pixel/scripts/png_input.py
 skills/pixel/scripts/wet_pixels/__init__.py
 skills/pixel/scripts/wet_pixels/__main__.py
+skills/pixel/scripts/wet_pixels/addons/wet_pixels/LICENSE
 skills/pixel/scripts/wet_pixels/addons/wet_pixels/README.md
 skills/pixel/scripts/wet_pixels/addons/wet_pixels/capture.gd
 skills/pixel/scripts/wet_pixels/addons/wet_pixels/catchlight.gd

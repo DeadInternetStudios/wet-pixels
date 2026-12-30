@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="#agent-skill">Install</a> · <a href="#try-it">Try it</a> · <a href="docs/alpha.md">0.2.0&nbsp;alpha</a> · <a href="docs/program.md">CLI</a> · <a href="#light-at-three-sizes">Light</a>
+  <a href="#agent-skill">Install</a> · <a href="https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1">0.2.0&nbsp;alpha.1</a> · <a href="#light-at-three-sizes">Light</a> · <a href="#docs">Docs</a> · <a href="LICENSE">MIT</a>
 </p>
 
 <p align="center">
@@ -11,15 +11,16 @@
 <p align="center">
   <a href="#agent-skill"><strong>To install, just point your agent to this page.</strong></a><br>
   Then type <code>/pixel XXX</code> in Claude Code or <code>$pixel XXX</code> in Codex.<br>
-  For best results, we recommend <strong>Astra 6.3</strong>, <strong>Opus 5.6</strong> or <strong>Sonnet 5.6</strong>.
+  For best results, I recommend <strong>Astra 6.3</strong>, <strong>Opus 5.6</strong> or <strong>Sonnet 5.6</strong>.
 </p>
 
 <p align="center">
-  <strong>What we’re tackling</strong><br>
+  <strong>What I’m tackling</strong><br>
   Inconsistent art &nbsp;·&nbsp; Mixed pixel sizes<br>
-  Sliding feet &nbsp;·&nbsp; Broken parallax<br>
-  Flat lighting &nbsp;·&nbsp; Static shadows<br>
-  Rain through roofs &nbsp;·&nbsp; Snow indoors
+  Inconsistent palettes &nbsp;·&nbsp; Flat lighting<br>
+  Sliding feet &nbsp;·&nbsp; Jittery animation<br>
+  Flickering outlines &nbsp;·&nbsp; Broken parallax<br>
+  Static shadows &nbsp;·&nbsp; Rain through roofs
 </p>
 
 <p align="center">
@@ -35,7 +36,7 @@
 
 At the parry, the fight freezes and the camera turns to show the stage in profile. Watch the red light cross the fox’s mask. The highlights and shadows move while the drawing stays still.
 
-**Every scene makes the next one easier.** When we solve a problem in a scene, we turn the solution into a tool you can reuse. The same [hand socket](docs/game.md#give-each-light-a-home) that keeps a lantern in place can hold a sword or a fishing rod through an entire walk cycle.
+**Every scene makes the next one easier.** When I solve a problem in one scene, I turn the fix into a tool you can use in the next. The same [hand socket](docs/game.md#give-each-light-a-home) that keeps a lantern in place can hold a sword or a fishing rod through an entire walk cycle.
 
 ## Agent skill
 
