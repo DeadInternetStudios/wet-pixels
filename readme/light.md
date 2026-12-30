@@ -1,0 +1,38 @@
+## Light at three sizes
+
+<p align="center">
+  <a href="launch/light-and-weather.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="launch/light-and-weather.png">
+      <img src="launch/light-and-weather.webp" width="768" alt="Three drawings of the same mechanic at 16, 32 and 64 pixels under moving blue and amber lamps.">
+    </picture>
+    <br>
+    <strong>▶ Light at three sizes</strong> · 24 seconds · Full video
+  </a>
+</p>
+
+Watch the orange light travel from the mechanic’s helmet to the wrench. As snow covers the stones, the reflections disappear. They come back when the snow melts.
+
+### Work on a running scene
+
+The real-time lighting and weather renderer uses **Godot 4.8 stable**. Continue with the ghost from the first example.
+
+```sh
+pixel plan build/ghost --cycle --interaction --size 160 96 -o build/lights.json
+pixel live build/lights.json --at 5600 --view lit
+```
+
+Drag the blue lamp past the ghost. Click a pixel and check the terminal to see where it came from. Save a new lamp color in the plan. If the edit fails, the viewer keeps the last good scene.
+
+### Change the whole scene
+
+Press **D** for noon or **N** for midnight. Watch the light change on the ghost, the ground and the backdrop. Press **S** for snow and **C** to clear the weather. In the [standalone viewer](docs/program.md#make-a-playable-stage), press **R** for rain and watch the wet ground pick up the lamps’ reflections. In the live editor, **R** rebuilds the scene.
+
+| Take it further | What to use |
+| --- | --- |
+| Share a scene that opens offline in Chrome | `pixel stage build/lights.json -o build/lights.html` with the [matching Web export templates](docs/install.md#offline-chrome-export) |
+| Capture a lit still, GIF, APNG or WebP | [Render a take](docs/program.md#direct-a-take) with Godot and a graphics device |
+| Run inside a game | [Sync a stage](docs/program.md#hand-off-to-a-game) and control the lamps, weather and actors from GDScript |
+| Keep footprints and water after loading a save | [Record and replay the stage](docs/state.md) |
+
+See the [alpha notes](docs/alpha.md) for renderer limits and experimental features.

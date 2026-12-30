@@ -1,0 +1,14 @@
+{
+  "corpus": {
+    "path": "..",
+    "include": [
+      "pyproject.toml", "docs/install.md", "docs/program.md", "docs/alpha.md",
+      "docs/corrections.md", "docs/game.md", "docs/state.md", "VERIFY.md", "NOTICE.md",
+      "CONTRIBUTING.md", "skills/pixel/SKILL.md",
+      "skills/pixel/scripts/wet_pixels/addons/wet_pixels/README.md",
+      "tests/test_wet_pixels_stage_parts.py", "tools/core-files.txt"
+    ]
+  },
+  "commands": ["\\bpixel (?:import|proof|plan|stage|export|catalog|live|doctor)\\b"],
+  "allow": []
+}
