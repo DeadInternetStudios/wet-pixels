@@ -80,15 +80,15 @@ For a smaller runtime atlas, replace only the maple entry in a copy of `room.jso
 }
 ```
 
-The generator always writes `room.json`. Generate the composed maple plan (or save an edited copy
-under that name) and stage it:
+With `--composed`, the generator writes this maple entry into its own `room.json`. It needs a fresh
+folder, so keep it apart from the first room:
 
 ```sh
-python examples/first_room.py --composed -o build/first-room
-pixel stage build/first-room/room.json -o build/composed-room
+python examples/first_room.py --composed -o build/first-room-composed
+pixel stage build/first-room-composed/room.json -o build/composed-room
 ```
 
-The report lists each actor's storage mode. The 5 painted layers of this tree occupy 7,575 texels per map after cropping.
+For a hand-edited copy, pass that file to `pixel stage` instead. The report lists each actor's storage mode. The 5 painted layers of this tree occupy 7,575 texels per map after cropping.
 The same 84 pose numbers select 39 distinct arrangements. A pose page stores a paint address
 for each visible texel. The page changes only when the arrangement changes. A moving socket
 follows its assigned layer, including when another layer covers it.
