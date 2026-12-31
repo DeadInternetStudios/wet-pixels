@@ -70,7 +70,7 @@ Open `build/maple-view/project.godot` and press **F5**. Check the fork, a small 
 
 ### Compile a drawing and tracks directly
 
-For a smaller runtime atlas, replace only the maple entry in a copy of `room.json` in the same folder.
+For a smaller runtime atlas, replace only the maple entry in a copy of `room.json` in the same folder, or generate that plan with `--composed`.
 
 ```json
 {
@@ -80,8 +80,15 @@ For a smaller runtime atlas, replace only the maple entry in a copy of `room.jso
 }
 ```
 
-Run `pixel stage build/first-room/composed.json -o build/composed-room`. The report lists each
-actor's storage mode. The 5 painted layers of this tree occupy 7,575 texels per map after cropping.
+The generator always writes `room.json`. Generate the composed maple plan (or save an edited copy
+under that name) and stage it:
+
+```sh
+python examples/first_room.py --composed -o build/first-room
+pixel stage build/first-room/room.json -o build/composed-room
+```
+
+The report lists each actor's storage mode. The 5 painted layers of this tree occupy 7,575 texels per map after cropping.
 The same 84 pose numbers select 39 distinct arrangements. A pose page stores a paint address
 for each visible texel. The page changes only when the arrangement changes. A moving socket
 follows its assigned layer, including when another layer covers it.
