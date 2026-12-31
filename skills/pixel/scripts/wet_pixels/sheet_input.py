@@ -22,6 +22,9 @@ def _ase(data):
     if size != len(data) or magic != 0xA5E0:
         raise ValueError("Expected an Aseprite document")
     _budget(w, h, count, 1)
+    # Older files leave the frame duration at 0 and keep the timing in the
+    # deprecated header speed field (offset 18) instead.
+    speed = struct.unpack_from("<H", data, 18)[0]
     pos = 128
     holds = []
     for _ in range(count):
@@ -30,7 +33,7 @@ def _ase(data):
         length, sig, _, ms = struct.unpack_from("<IHHH", data, pos)
         if length < 16 or pos + length > len(data) or sig != 0xF1FA:
             raise ValueError("Incomplete Aseprite frame")
-        holds.append(integer(ms, 1, 600000, label="Aseprite frame duration"))
+        holds.append(integer(ms or speed, 1, 600000, label="Aseprite frame duration"))
         pos += length
     return (w, h), holds
 

@@ -78,6 +78,20 @@ class Sheets(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "holds"):
             sheet_input.load(self.png, timing=self.ase)
 
+    def test_legacy_aseprite_header_speed_fills_zero_frame_durations(self):
+        header = bytearray(self.header)
+        struct.pack_into("<H", header, 18, 90)
+        for durations, holds in [((0, 115), [90, 115]), ((0, 0), [90, 90]), ((65, 115), [65, 115])]:
+            records = b"".join(struct.pack("<IHHH2xI", 16, 0xF1FA, 0, t, 0) for t in durations)
+            self.ase.write_bytes(bytes(header) + records)
+            doc = sheet_input.load(self.png, timing=self.ase)
+            self.assertEqual([x.ms for x in doc.frames], holds)
+        # With no header speed either, a zero duration still has no timing to use.
+        records = b"".join(struct.pack("<IHHH2xI", 16, 0xF1FA, 0, t, 0) for t in (0, 115))
+        self.ase.write_bytes(self.header + records)
+        with self.assertRaisesRegex(ValueError, "Aseprite frame duration"):
+            sheet_input.load(self.png, timing=self.ase)
+
     def test_bad_frame_headers_never_publish_an_import(self):
         out = self.root / "bad"
         for record in [b"", b"0" * 128, self.header + self.records[:16], self.header + b"\0" * 32]:
