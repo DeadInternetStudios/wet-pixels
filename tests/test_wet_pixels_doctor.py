@@ -146,6 +146,8 @@ class DoctorTests(unittest.TestCase):
         addon = copytree(PACKAGE / "addons/wet_pixels", project / "addons/wet_pixels")
         self.assertTrue(inspect()["addon_matches"])
         (addon / "stage.gdshaderinc").unlink()
+        (addon / "stage_compose.gd").unlink()
+        (addon / "live.tscn").unlink()
         (addon / "stage_fabric.gd").unlink()
         changed = addon / "stage_weather.gdshaderinc"
         changed.write_bytes(b"local edit\n")
@@ -153,13 +155,18 @@ class DoctorTests(unittest.TestCase):
 
         status = inspect()
         self.assertFalse(status["addon_matches"])
-        self.assertEqual(status["addon_missing"], ["stage.gdshaderinc", "stage_fabric.gd"])
+        self.assertEqual(
+            status["addon_missing"],
+            ["live.tscn", "stage.gdshaderinc", "stage_compose.gd", "stage_fabric.gd"],
+        )
         self.assertEqual(status["addon_different"], ["stage_weather.gdshaderinc"])
         self.assertEqual({path: path.read_bytes() for path in project.rglob("*") if path.is_file()}, before)
 
     def test_relocated_package_reports_missing_stage_and_web_runtime_files(self):
         missing = [
+            "addons/wet_pixels/live.gd",
             "addons/wet_pixels/stage.gdshaderinc",
+            "addons/wet_pixels/stage_compose.gd",
             "addons/wet_pixels/stage_drape.gd",
             "addons/wet_pixels/stage_drift.gd",
             "addons/wet_pixels/stage_fabric.gd",
