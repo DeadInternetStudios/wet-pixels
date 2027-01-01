@@ -24,7 +24,7 @@ _READ |= getattr(os, "O_BINARY", 0)
 class _File:
     metadata: tuple[int, ...] | None = None
     content: bytes | str | None = None
-    recheck: bool = False
+    recheck_until_ns: int | None = None
 
 
 def _file(path, previous):
@@ -42,21 +42,29 @@ def _file(path, previous):
             info.st_mtime_ns,
             info.st_ctime_ns,
         )
-        if previous is not None and previous.metadata == metadata and not previous.recheck:
-            return previous
-        # Take the time before reading. A file read shortly after its last change
-        # must be read again on the next poll, even if its metadata stays the same.
-        started = time.time_ns()
-        # On Windows, ctime can be the creation time, so also consider mtime.
-        latest = max(info.st_ctime_ns, info.st_mtime_ns) if os.name == "nt" else info.st_ctime_ns
-        recheck = started - latest <= _RECHECK_NS
+        if previous is not None and previous.metadata == metadata:
+            deadline = previous.recheck_until_ns
+            if deadline is None:
+                return previous
+            # Old inputs can skip intermediate polls. Always verify once at
+            # expiry in case the filesystem clock is behind the watcher.
+            if time.monotonic_ns() >= deadline:
+                deadline = None
+            else:
+                # On Windows, ctime can be the creation time.
+                latest = max(info.st_ctime_ns, info.st_mtime_ns) if os.name == "nt" else info.st_ctime_ns
+                if time.time_ns() - latest > _RECHECK_NS:
+                    return previous
+        else:
+            # Start the window once per metadata change, even for future dates.
+            deadline = time.monotonic_ns() + _RECHECK_NS
         digest = hashlib.sha256()
         with os.fdopen(os.open(path, _READ), "rb") as stream:
             if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                 return _File()
             for block in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(block)
-        return _File(metadata, digest.digest(), recheck)
+        return _File(metadata, digest.digest(), deadline)
     except (OSError, ValueError):
         return _File()
 

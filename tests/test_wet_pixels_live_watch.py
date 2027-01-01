@@ -54,8 +54,8 @@ class LiveWatch(unittest.TestCase):
 
         # Once the timestamps have settled, verify the contents one last time
         # and then rely on metadata without hashing unchanged files again.
-        later = time.time_ns() + 3_000_000_000
-        with patch("time.time_ns", return_value=later):
+        later = time.monotonic_ns() + 3_000_000_000
+        with patch("time.monotonic_ns", return_value=later):
             self.assertFalse(watch.changed())
             with patch("wet_pixels.live_watch.hashlib.sha256", wraps=hashlib.sha256) as sha256:
                 self.assertFalse(watch.changed())
@@ -75,11 +75,11 @@ class LiveWatch(unittest.TestCase):
                     def coarse_lstat(item):
                         return frozen[item] if item in frozen else real_lstat(item)
 
-                    now = time.time_ns()
+                    now = time.monotonic_ns()
                     target = art if name == "art" else self.plan
                     first = target.read_bytes()
                     with patch.object(Path, "lstat", coarse_lstat):
-                        with patch("time.time_ns", return_value=now) as clock:
+                        with patch("time.monotonic_ns", return_value=now) as clock:
                             watch = self.watch()
                             target.write_bytes(first)
                             self.assertFalse(watch.changed())
@@ -87,6 +87,41 @@ class LiveWatch(unittest.TestCase):
                             clock.return_value = now + elapsed
                             self.assertTrue(watch.changed())
                             self.assertFalse(watch.changed())
+
+    def test_future_timestamp_does_not_keep_rehashing_after_two_seconds(self):
+        self.plan_with()
+        # A file server a day ahead must not keep this poller busy all day.
+        behind = self.plan.stat().st_ctime_ns - 86_400_000_000_000
+        with patch("time.time_ns", return_value=behind), patch("time.monotonic_ns", return_value=0) as tick:
+            watch = self.watch()
+            with patch("wet_pixels.live_watch.hashlib.sha256", wraps=hashlib.sha256) as sha256:
+                tick.return_value = 1_500_000_000
+                self.assertFalse(watch.changed())
+                sha256.assert_called_once()
+                tick.return_value = 2_100_000_000
+                self.assertFalse(watch.changed())
+                self.assertEqual(sha256.call_count, 2)
+                self.assertFalse(watch.changed())
+                self.assertEqual(sha256.call_count, 2)
+
+    def test_old_timestamp_gets_one_final_check_after_clock_skew(self):
+        self.plan_with(wind=1)
+        frozen = self.plan.stat()
+        ahead = frozen.st_ctime_ns + 5_000_000_000
+        with (
+            patch.object(Path, "lstat", return_value=frozen),
+            patch("time.time_ns", return_value=ahead),
+            patch("time.monotonic_ns", return_value=0) as tick,
+        ):
+            watch = self.watch()
+            with patch("wet_pixels.live_watch.hashlib.sha256", wraps=hashlib.sha256) as sha256:
+                self.assertFalse(watch.changed())
+                sha256.assert_not_called()
+                self.plan_with(wind=2)
+                tick.return_value = 2_500_000_000
+                self.assertTrue(watch.changed())
+                self.assertFalse(watch.changed())
+                sha256.assert_called_once()
 
     def test_tracks_references_and_recovers_after_plan_errors(self):
         watch = self.watch()
