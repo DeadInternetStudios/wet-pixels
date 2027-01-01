@@ -24,6 +24,10 @@ print(ghost.size, ghost.pivot)
 ghost.flatten(0).save("build/frame.png")
 ```
 
+## Add an effect
+
+Run `pixel vfx list` to see the catalog. For a first take, try `pixel vfx shield --on build/ghost --padding 48 --scale 0.6 -o build/protected.apng`. Omit the extension to get a new editable drawing. The [effects guide](vfx.md) covers layered art, registered sockets, game triggers and the wharf example.
+
 ## Inspect the source
 
 ```sh

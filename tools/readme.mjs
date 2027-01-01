@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { makeCover } from './readme-cover.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const system = path.resolve(process.env.GITHUB_READMES || path.join(root, '../github-readmes-system'));
@@ -20,17 +21,11 @@ if ([...flags].some(a => !['--check', '--social'].includes(a))) {
 const specFile = safePath(root, 'readme.spec.json');
 const spec = studioDefaults(JSON.parse(read('readme.spec.json')));
 spec.blocks = spec.blocks.map(b => b.file ? { name: b.name, markdown: read(b.file).trim() } : b);
-// Deepblue expects a label without a closing period. Keep the two sentences
-// exactly as authored on the README and the upload, including the final stop.
+// Keep the full sentences for our artwork. The standard component accepts
+// a label without the final stop and adds that stop to its generated alt text.
 const cover = spec.blocks.find(b => b.component === 'skyline');
-const headline = cover.props.tagline;
-cover.props.tagline = headline.replace(/\.$/, '');
-function finishCover(svg) {
-  if (headline === cover.props.tagline) return svg;
-  const caption = `>${esc(cover.props.tagline)}</text>`;
-  if (!svg.includes(caption)) throw Error('Expected the cover headline on one line');
-  return svg.replace(caption, () => `>${esc(headline)}</text>`);
-}
+const drawCover = await makeCover(load, root, cover.props);
+cover.props.tagline = cover.props.tagline.replace(/\.$/, '');
 
 const claims = claimsReport(spec, { root, specFile, confine: absolute => {
   if (absolute === root) return;
@@ -46,12 +41,19 @@ checkStudioContrast();
 const result = await buildReadme(spec, { root });
 // Both sizes and their reduced-motion variants share the same fallback img.
 const coverTag = `<img src="${spec.dir}/${cover.name}.sm.svg"`;
-if (!result.markdown.includes(coverTag)) throw Error('Expected the responsive README cover');
-result.markdown = result.markdown.replace(coverTag, `${coverTag} width="100%"`);
+const alt = `alt="${esc(cover.props.name)}.`;
+if (!result.markdown.includes(`${coverTag} ${alt}`)) throw Error('Expected the responsive README cover');
+result.markdown = result.markdown.replace(`${coverTag} ${alt}`,
+  `${coverTag} width="100%" alt="${esc(cover.props.name)} by Dead Internet Studios.`);
 for (const file of result.files) {
   if (!file.path.endsWith('.svg')) continue;
-  file.content = studioPlate(file.content);
-  if (file.path.startsWith(`${spec.dir}/${cover.name}.`)) file.content = finishCover(file.content);
+  if (file.path.startsWith(`${spec.dir}/${cover.name}.`)) {
+    const wide = file.path.includes('.lg.');
+    const motion = file.path.endsWith('.still.svg') ? 'still' : cover.look.motion;
+    file.content = await drawCover(wide ? 840 : 400, motion);
+  } else {
+    file.content = studioPlate(file.content);
+  }
 }
 const notice = path.posix.join(spec.dir, 'OFL.txt');
 const license = fs.readFileSync(path.join(system, 'fonts/OFL.txt'), 'utf8');
@@ -75,9 +77,8 @@ console.log({ pageAndPlates: bytes, stillsAndLoops: inline, fullVideos: movies }
 for (const warning of result.warnings ?? []) console.warn(warning);
 // The upload is separate from the gallery. Only this optional step needs Chromium.
 if (flags.has('--social')) {
-  const { socialSvg } = await load('studio/social.mjs');
   const { renderPngs } = await load('studio/social-export.mjs');
-  const [png] = await renderPngs([finishCover(await socialSvg(cover.props, root))]);
+  const [png] = await renderPngs([await drawCover(1280)]);
   const target = safePath(root, 'docs/img/brand/social-preview.png');
   if (!fs.existsSync(target) || !fs.readFileSync(target).equals(png)) {
     if (flags.has('--check')) throw Error('Rebuild with node tools/readme.mjs --social');

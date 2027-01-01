@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="#agent-skill">Install</a> · <a href="https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1">0.2.0&nbsp;alpha.1</a> · <a href="#light-at-three-sizes">Light</a> · <a href="#docs">Docs</a> · <a href="LICENSE">MIT</a>
+  <a href="#agent-skill">Install</a> · <a href="docs/alpha.md">0.3.0&nbsp;alpha.1</a> · <a href="#thank-you-sprite-fusion">Sprite Fusion</a> · <a href="#light-at-three-sizes">Light</a> · <a href="#screenshots">Screenshots</a> · <a href="#docs">Docs</a> · <a href="LICENSE">MIT</a>
 </p>
 
 <p align="center">
@@ -7,6 +7,20 @@
   Make any kind of pixel art game in Godot or any other engine with the Wet Pixels AI skill.<br>
   In Godot, control real-time 3D lighting, weather and time of day across the entire scene.
 </p>
+
+<p align="center">
+  <small>Gunfire, flashes and blood · <a href="launch/last-train.png">Still image</a></small><br>
+  <a href="launch/last-train.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="launch/last-train.png">
+      <img src="launch/last-train.webp" width="768" alt="A samurai ducks between two gunmen on a rain-soaked platform. Four views show how a moving lamp casts shadows, lights the fighters and glints in the puddles.">
+    </picture>
+    <br>
+    <strong>▶ Last Train</strong> · 30 seconds · 1080p60&nbsp;with&nbsp;sound
+  </a>
+</p>
+
+Watch the train windows in the puddles. Boots break up the reflection, dry pavement takes it away, then the same boots leave tracks in snow. [Shot guide](docs/last-train.md)
 
 <p align="center">
   <a href="#agent-skill"><strong>To install, just point your agent to this page.</strong></a><br>
@@ -22,19 +36,6 @@
   Flickering outlines &nbsp;·&nbsp; Broken parallax<br>
   Static shadows &nbsp;·&nbsp; Rain through roofs
 </p>
-
-<p align="center">
-  <a href="launch/moon-gate.mp4">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="launch/moon-gate.png">
-      <img src="launch/moon-gate.webp" width="768" alt="A fox parries a bolt in the rain. The view swings around the stage, then separates the paint, normals, shadows and reflections.">
-    </picture>
-    <br>
-    <strong>▶ Moon Gate</strong> · 32 seconds · Full video
-  </a>
-</p>
-
-At the parry, the fight freezes and the camera turns to show the stage in profile. Watch the red light cross the fox’s mask. The highlights and shadows move while the drawing stays still.
 
 **Every scene makes the next one easier.** When I solve a problem in one scene, I turn the fix into a tool you can use in the next. The same [hand socket](docs/game.md#give-each-light-a-home) that keeps a lantern in place can hold a sword or a fishing rod through an entire walk cycle.
 

@@ -16,6 +16,7 @@ _TEMPLATE_VERSION = "4.8.stable"
 _TEMPLATE_ARCHIVE = "web_nothreads_release.zip"
 _TEMPLATE_SETTING = "WET_PIXELS_GODOT_TEMPLATES"
 _NOTICES_SCRIPT = Path(__file__).resolve().with_name("screen") / "web_notices.gd"
+_SPRITE_FUSION_NOTICE = Path(__file__).resolve().parent / _ADDON / "SPRITE_FUSION_LICENSE.txt"
 _PRESET = """[preset.0]
 name="Web"
 platform="Web"
@@ -169,4 +170,7 @@ def export(
             raise ValueError(f"Godot Web {label} failed. {exc}") from exc
 
     _validate_export(output, project, work)
+    if (game / "vfx.png").is_file():
+        with (output / "notices.txt").open("ab") as stream:
+            stream.write(b"\n\n" + _SPRITE_FUSION_NOTICE.read_bytes())
     return output

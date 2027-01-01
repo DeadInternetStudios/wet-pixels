@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wet-pixels"
-version = "0.2.0"
+version = "0.3.0"
 description = "Edit and animate pixel art, export sprite sheets with JSON, and light scenes in Godot 4.8."
 readme = "README.md"
 license = "MIT"
@@ -12,6 +12,9 @@ license-files = ["LICENSE"]
 keywords = ["pixel-art", "sprite-sheets", "animation", "godot", "lighting"]
 requires-python = ">=3.10"
 dependencies = ["Pillow>=10"]
+
+[project.optional-dependencies]
+refine = ["numpy>=1.26"]
 
 [project.scripts]
 pixel = "wet_pixels.cli:main"
@@ -28,9 +31,11 @@ wet_pixels = [
     "addons/wet_pixels/**/*",
     "compat_020/README.md",
     "compat_020/manifest.json",
+    "compat_020/plugin.cfg",
     "compat_020/stage*.gd",
     "compat_020/stage*.gdshader",
     "compat_020/stage*.gdshaderinc",
+    "flume.cpp",
     "screen/reel.html",
     "screen/reel.css",
     "screen/reel.js",

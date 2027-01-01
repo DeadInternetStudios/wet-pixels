@@ -76,6 +76,7 @@ func _load_generation(folder: String) -> String:
         return "Could not read the new stage"
     var maps := {"paint":Image.FORMAT_RGBA8, "slope":Image.FORMAT_RGB8, "response":Image.FORMAT_RGB8}
     if data.has("pages"): maps.ident = Image.FORMAT_RGBA8
+    if data.has("vfx_bank"): maps.vfx = Image.FORMAT_RGBA8
     if data.has("tone"):
         maps.tone = Image.FORMAT_RGBA8
         maps.ramps = Image.FORMAT_RGBA8
@@ -90,6 +91,7 @@ func _load_generation(folder: String) -> String:
         if not image or image.is_empty(): return "Could not decode "+key+".png"
         var size := Vector2i(data.atlas[0],data.atlas[1])
         if key == "ramps": size = Vector2i(16,data.tone.count)
+        if key == "vfx": size = Vector2i(data.vfx_bank.size[0],data.vfx_bank.size[1])
         if key != "ident" and image.get_size() != size:
             return "Wrong dimensions for "+key+".png"
         if image.get_format() != maps[key]: image.convert(maps[key])
@@ -106,7 +108,7 @@ func _load_generation(folder: String) -> String:
             texture.update(image)
         else:
             texture.set_image(image)
-    for key in ["ident","tone","ramps"]:
+    for key in ["ident","tone","ramps","vfx"]:
         if not maps.has(key): stage.set(key,null)
     get_window().content_scale_size = Vector2i(data.size[0],data.size[1])
     if first:

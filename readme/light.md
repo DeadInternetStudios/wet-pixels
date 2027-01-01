@@ -1,3 +1,34 @@
+<a id="pixel-effects"></a>
+
+## Thank you, Sprite Fusion
+
+The effects in *Tidekeeper* are based on the [Pixel Art VFX library](https://www.spritefusion.com/pixel-art-vfx) from our friends at [Sprite Fusion](https://www.spritefusion.com/). We adapted all 25 effects into 43 styles for Wet Pixels and used every one in this film.
+
+<p align="center">
+  <a href="launch/tidekeeper.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="launch/tidekeeper.png">
+      <img src="launch/tidekeeper.webp" width="768" alt="The keeper raises a turquoise shield as lightning leaps from the jaws of a great antlered fish.">
+    </picture>
+    <br>
+    <strong>▶ Tidekeeper</strong> · 60 seconds · 1080p&nbsp;with&nbsp;sound
+  </a><br>
+  <a href="docs/vfx.md#tidekeeper">Shot guide</a>
+  · <a href="launch/tidekeeper-index.png">All 43 styles</a>
+  · <a href="docs/vfx.md#sound-and-music">Sound guide</a>
+</p>
+
+Watch the water when the lightning hits the shield. The same flash that lights the bridge sends a violet reflection rippling across the lake.
+
+### Try the shield
+
+```sh
+pixel vfx list
+pixel vfx shield --on build/ghost --scale 0.6 --padding 48 -o build/protected.apng
+```
+
+[Combine effects on a drawing](docs/vfx.md#combine-effects-on-an-existing-drawing) or [run the wharf example](docs/vfx.md#put-effects-in-a-stage) to try the whole catalog in Godot.
+
 ## Light at three sizes
 
 <p align="center">

@@ -126,10 +126,10 @@ vec3 storm(vec3 point) {
         vec3 incident = skylight(clock.y,UP,sunlight)+sunlight*.60;
         int nlights = int(entry(0,CONFIG).w);
         for (int i=0; i<nlights; ++i) {
-            vec4 source = entry(0,MAX_FACES+i);
+            vec4 source = lamp_entry(0,i);
             float strength = reach(distance(hit_pos,source.xyz),source.w);
             if (strength>.001) {
-                incident += entry(1,MAX_FACES+i).rgb*strength*visible(-1,-1,hit_pos,source.xyz);
+                incident += lamp_entry(1,i).rgb*strength*visible(-1,-1,hit_pos,source.xyz);
             }
         }
         outflow += intensity * incident * (flake ? vec3(.5,.62,.75) : vec3(.16,.23,.31));

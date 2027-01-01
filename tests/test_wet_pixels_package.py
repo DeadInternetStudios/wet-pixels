@@ -22,6 +22,10 @@ class ProgramPackageTests(unittest.TestCase):
         for path, content in {
             self.package / "__init__.py": "",
             self.package / "cli.py": "def main(): pass\n",
+            self.package / "flume.py": '"""Flume helper."""\n',
+            self.package / "flume.cpp": "int main() { return 0; }\n",
+            self.package / "flume": "local executable",
+            self.package / "native/flume.cpp": "local source",
             self.package / "stage_fabric.py": '"""Fabric runtime."""\n',
             self.package / "stage_motion.py": '"""Motion runtime."""\n',
             self.package / "wind.py": '"""Wind pose authoring."""\n',
@@ -64,7 +68,7 @@ class ProgramPackageTests(unittest.TestCase):
             path = self.package / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(name.encode())
-        self.assertEqual(package_program.package_program(self.output, self.root), (20, 4))
+        self.assertEqual(package_program.package_program(self.output, self.root), (22, 4))
         program = self.output / "wet-pixels.zip"
         godot = self.output / "wet-pixels-godot.zip"
         previous = (program.read_bytes(), godot.read_bytes())
@@ -79,6 +83,8 @@ class ProgramPackageTests(unittest.TestCase):
                     "pixel.py",
                     "wet_pixels/__init__.py",
                     "wet_pixels/cli.py",
+                    "wet_pixels/flume.py",
+                    "wet_pixels/flume.cpp",
                     "wet_pixels/stage_fabric.py",
                     "wet_pixels/stage_motion.py",
                     "wet_pixels/wind.py",
@@ -91,6 +97,9 @@ class ProgramPackageTests(unittest.TestCase):
             )
             for name in assets:
                 self.assertEqual(archive.read(f"wet_pixels/{name}"), name.encode())
+            self.assertEqual(
+                archive.read("wet_pixels/flume.cpp"), (self.package / "flume.cpp").read_bytes()
+            )
         with ZipFile(godot) as archive:
             self.assertIsNone(archive.testzip())
             self.assertEqual(

@@ -5,14 +5,15 @@ from __future__ import annotations
 import json
 import math
 import shutil
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
 
-from .brush import integer
-from .drawing import Drawing, PIXEL_BUDGET
+from .brush import integer, point
+from .drawing import Drawing, Exposure, PIXEL_BUDGET
 from .files import publish
-from .vault import write_json
+from .vault import slug, write_json
 
 
 def _grid(doc, columns):
@@ -102,13 +103,81 @@ def export(drawings, folder, *, columns=None, godot=True, palette=None):
 
 
 def _write_native(root: Path, pack):
+    for name, blob in _native_files(pack).items():
+        (root / name).write_bytes(blob)
+
+
+def press_files(index: dict, png: bytes) -> dict[str, bytes]:
+    """Make a portable Godot actor from a Wet Pixels press register and PNG.
+
+    All clips share the original atlas. Registration, events and any notes
+    travel on the AnimatedSprite2D. Only the visible paint is in the PNG.
+    Save the three returned files together in their own directory.
+    """
+    try:
+        return _press_files(index, png)
+    except (AttributeError, KeyError, TypeError, OSError, Image.DecompressionBombError) as err:
+        raise ValueError("Invalid Wet Pixels press register or atlas") from err
+
+
+def _press_files(index, png):
+    if index["format"] != "wet_pixels.press.v1" or not index["clips"]:
+        raise ValueError("Expected a populated Wet Pixels press register")
+    w, h = point(index["size"])
+    pivot = point(index["pivot"])
+    cols = integer(index["columns"], 1, 8192)
+    rows = integer(index["rows"], 1, 8192)
+    extent = (w * cols, h * rows)
+    if min(extent) < 1 or max(extent) > 8192 or math.prod(extent) > 16 * 1024 * 1024:
+        raise ValueError("Invalid press atlas extent")
+    with Image.open(BytesIO(png), formats=["PNG"]) as sheet:
+        if sheet.size != extent or getattr(sheet, "n_frames", 1) != 1:
+            raise ValueError("Static atlas dimensions must agree with the register")
+        sheet.load()
+    clips = {}
+    offset = 0
+    for data in index["clips"]:
+        tag = slug(data["clip"])
+        count = integer(data["count"], 1, 4096)
+        if tag in clips or type(data["loop"]) is not bool:
+            raise ValueError("Expected unique animation names and boolean loops")
+        if integer(data["first"], 0, 65534) != offset or len(data["frames"]) != count:
+            raise ValueError("Clips must cover successive atlas cells")
+        clock = 0
+        for frame in data["frames"]:
+            rect = frame["rect"]
+            expected = (offset % cols * w, offset // cols * h, w, h)
+            if tuple(integer(v, 0, 8192) for v in rect) != expected or offset >= cols * rows:
+                raise ValueError("Frame is off the press grid")
+            if integer(frame["at_ms"], 0, 2**32) != clock:
+                raise ValueError("Frame time differs from the cumulative holds")
+            Exposure(**{k: frame[k] for k in ("ms", "sockets", "contacts", "events", "boxes")}).validate()
+            clock += integer(frame["ms"], 1, 65535)
+            offset += 1
+        if integer(data["duration_ms"], 1, 2**32) != clock:
+            raise ValueError("Wrong press clip duration")
+        clips[tag] = dict(
+            data, size=(w, h), pivot=pivot, sheets={"paint": "actor.png"}, columns=cols, rows=rows
+        )
+    if math.ceil(offset / cols) != rows or offset > 65535:
+        raise ValueError("Press sheet and exposure counts differ")
+    pack = dict(schema=1, pivot=pivot, size=(w, h), initial=next(iter(clips)), clips=clips)
+    if "notes" in index:
+        pack["notes"] = index["notes"]
+    return {"actor.png": png, **_native_files(pack)}
+
+
+def _native_files(pack):
     external, resources, actions = [], [], []
+    textures = {}
     for ci, data in enumerate(pack["clips"].values()):
         maps = {}
         for role, name in data["sheets"].items():
-            ref = f"{len(external) + 1}_{role}"
-            external.append(f'[ext_resource type="Texture2D" path="{name}" id="{ref}"]')
-            maps[role] = f'ExtResource("{ref}")'
+            if name not in textures:
+                ref = f"{len(external) + 1}_{role}"
+                external.append(f'[ext_resource type="Texture2D" path="{name}" id="{ref}"]')
+                textures[name] = f'ExtResource("{ref}")'
+            maps[role] = textures[name]
         atlas = maps["paint"]
         if len(maps) > 1:
             props = [
@@ -157,10 +226,10 @@ def _write_native(root: Path, pack):
         *resources,
         "[resource]\nanimations = [" + ", ".join(actions) + "]",
     ]
-    (root / "actor.tres").write_text("\n\n".join(content) + "\n", encoding="utf-8")
+    frames_data = ("\n\n".join(content) + "\n").encode("utf-8")
     px, py = pack["pivot"]
     # Include the registration table so it still works in an exported PCK without raw JSON.
-    table = json.dumps(pack, separators=(",", ":"), ensure_ascii=True)
+    table = json.dumps(pack, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
     material, binding = "", ""
     if "palette" in pack:
         material = """[ext_resource type="Shader" path="palette.gdshader" id="2_shader"]
@@ -185,4 +254,4 @@ centered = false
 offset = Vector2({-px}, {-py})
 metadata/wet_pixels = {table}
 '''
-    (root / "actor.tscn").write_text(scene, encoding="utf-8")
+    return {"actor.tres": frames_data, "actor.tscn": scene.encode("utf-8")}

@@ -7,7 +7,7 @@
     <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="docs/img/readme/wet-pixels.lg.still.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/readme/wet-pixels.sm.still.svg">
     <source media="(min-width: 760px)" srcset="docs/img/readme/wet-pixels.lg.svg">
-    <img src="docs/img/readme/wet-pixels.sm.svg" width="100%" alt="Wet Pixels. Pixel art, solved. With dynamic lighting.">
+    <img src="docs/img/readme/wet-pixels.sm.svg" width="100%" alt="Wet Pixels by Dead Internet Studios. Pixel art, solved. With dynamic lighting.">
   </picture>
 </p>
 
@@ -19,7 +19,7 @@
 </blockquote>
 
 <p align="center">
-  <a href="#agent-skill">Install</a> · <a href="https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1">0.2.0&nbsp;alpha.1</a> · <a href="#light-at-three-sizes">Light</a> · <a href="#docs">Docs</a> · <a href="LICENSE">MIT</a>
+  <a href="#agent-skill">Install</a> · <a href="docs/alpha.md">0.3.0&nbsp;alpha.1</a> · <a href="#thank-you-sprite-fusion">Sprite Fusion</a> · <a href="#light-at-three-sizes">Light</a> · <a href="#screenshots">Screenshots</a> · <a href="#docs">Docs</a> · <a href="LICENSE">MIT</a>
 </p>
 
 <p align="center">
@@ -27,6 +27,20 @@
   Make any kind of pixel art game in Godot or any other engine with the Wet Pixels AI skill.<br>
   In Godot, control real-time 3D lighting, weather and time of day across the entire scene.
 </p>
+
+<p align="center">
+  <small>Gunfire, flashes and blood · <a href="launch/last-train.png">Still image</a></small><br>
+  <a href="launch/last-train.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="launch/last-train.png">
+      <img src="launch/last-train.webp" width="768" alt="A samurai ducks between two gunmen on a rain-soaked platform. Four views show how a moving lamp casts shadows, lights the fighters and glints in the puddles.">
+    </picture>
+    <br>
+    <strong>▶ Last Train</strong> · 30 seconds · 1080p60&nbsp;with&nbsp;sound
+  </a>
+</p>
+
+Watch the train windows in the puddles. Boots break up the reflection, dry pavement takes it away, then the same boots leave tracks in snow. [Shot guide](docs/last-train.md)
 
 <p align="center">
   <a href="#agent-skill"><strong>To install, just point your agent to this page.</strong></a><br>
@@ -42,19 +56,6 @@
   Flickering outlines &nbsp;·&nbsp; Broken parallax<br>
   Static shadows &nbsp;·&nbsp; Rain through roofs
 </p>
-
-<p align="center">
-  <a href="launch/moon-gate.mp4">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="launch/moon-gate.png">
-      <img src="launch/moon-gate.webp" width="768" alt="A fox parries a bolt in the rain. The view swings around the stage, then separates the paint, normals, shadows and reflections.">
-    </picture>
-    <br>
-    <strong>▶ Moon Gate</strong> · 32 seconds · Full video
-  </a>
-</p>
-
-At the parry, the fight freezes and the camera turns to show the stage in profile. Watch the red light cross the fox’s mask. The highlights and shadows move while the drawing stays still.
 
 **Every scene makes the next one easier.** When I solve a problem in one scene, I turn the fix into a tool you can use in the next. The same [hand socket](docs/game.md#give-each-light-a-home) that keeps a lantern in place can hold a sword or a fishing rod through an entire walk cycle.
 
@@ -144,15 +145,15 @@ Use the member name from your inventory. With a matching Aseprite file or export
   </picture>
 </p>
 
-## What the camera sees
+## One lamp, four views
+
+At 9.8 seconds in **Last Train**, the fight is frozen. A blue lamp moves over the samurai. Its reflection follows it across the platform while the shadows slide the other way.
 
 <p align="center">
-  <a href="launch/moon-gate-layers.png"><img src="launch/moon-gate-layers.png" width="768" alt="Nine views of a single parry. The bridge turns sideways, revealing the flat scenery, the unlit paint and the normal map."></a>
+  <a href="launch/last-train-light.png"><img src="launch/last-train-light.png" width="768" alt="The same instant in Last Train. The top row shows direct light and shadows, then bounced light amplified five times. The bottom row shows puddle reflections and the finished scene."></a>
 </p>
 
-The fox stands on a flat cutout. The paving runs back to the railing. The sky sits behind both. Turn the scene sideways and you can see which drawings stand upright, which lie flat and where the shadows fall.
-
-I moved the camera for this film. In a game, the stage keeps the camera fixed to the pixel grid. Moon Gate is a studio demo. To run a scene and edit its source, try the [first room](docs/game.md).
+Look for the blue edge of the coat in the upper right. That view amplifies bounced light five times. [Explore the four views](docs/last-train.md#one-lamp-four-views) or [move a lamp in the first room](docs/game.md).
 
 ## Fix a pixel once
 
@@ -170,6 +171,37 @@ Spot a wrong color mid-sway? Pick the pixel to trace it back to the drawing. See
     </picture>
   </a>
 </p>
+
+<a id="pixel-effects"></a>
+
+## Thank you, Sprite Fusion
+
+The effects in *Tidekeeper* are based on the [Pixel Art VFX library](https://www.spritefusion.com/pixel-art-vfx) from our friends at [Sprite Fusion](https://www.spritefusion.com/). We adapted all 25 effects into 43 styles for Wet Pixels and used every one in this film.
+
+<p align="center">
+  <a href="launch/tidekeeper.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="launch/tidekeeper.png">
+      <img src="launch/tidekeeper.webp" width="768" alt="The keeper raises a turquoise shield as lightning leaps from the jaws of a great antlered fish.">
+    </picture>
+    <br>
+    <strong>▶ Tidekeeper</strong> · 60 seconds · 1080p&nbsp;with&nbsp;sound
+  </a><br>
+  <a href="docs/vfx.md#tidekeeper">Shot guide</a>
+  · <a href="launch/tidekeeper-index.png">All 43 styles</a>
+  · <a href="docs/vfx.md#sound-and-music">Sound guide</a>
+</p>
+
+Watch the water when the lightning hits the shield. The same flash that lights the bridge sends a violet reflection rippling across the lake.
+
+### Try the shield
+
+```sh
+pixel vfx list
+pixel vfx shield --on build/ghost --scale 0.6 --padding 48 -o build/protected.apng
+```
+
+[Combine effects on a drawing](docs/vfx.md#combine-effects-on-an-existing-drawing) or [run the wharf example](docs/vfx.md#put-effects-in-a-stage) to try the whole catalog in Godot.
 
 ## Light at three sizes
 
@@ -210,11 +242,16 @@ Press **D** for noon or **N** for midnight. Watch the light change on the ghost,
 
 See the [alpha notes](docs/alpha.md) for renderer limits and experimental features.
 
-## Studio stills
+## Screenshots
 
 <p align="center">
-  <a href="launch/spin-cycle.png"><img src="launch/spin-cycle.png" width="400" alt="A calico reaches for a soap bubble outside a neon laundromat, reflected in the rain."></a>
-  <a href="launch/bigger-fish.png"><img src="launch/bigger-fish.png" width="400" alt="A puffin in oilskins leans toward a whale at sunset. Blue light runs down the fishing line."></a>
+  <a href="launch/moon-gate.png"><img src="launch/moon-gate.png" width="768" alt="A fox catches a red bolt with a sweep of the sword. The blue arc reflects in a puddle on the moonlit bridge."></a><br>
+  <strong>Moon Gate</strong> · The parry
+</p>
+
+<p align="center">
+  <a href="launch/spin-cycle.png"><img src="launch/spin-cycle.png" width="380" alt="A calico reaches for a soap bubble outside a neon laundromat, reflected in the rain."></a>
+  <a href="launch/bigger-fish.png"><img src="launch/bigger-fish.png" width="380" alt="A puffin in oilskins leans toward a whale at sunset. Blue light runs down the fishing line."></a>
 </p>
 
 **Spin Cycle** catches the instant Miso’s paw meets a soap bubble. In **Bigger Fish**, the whale lights up the water all the way to Kip’s fishing line.
@@ -225,6 +262,8 @@ See the [alpha notes](docs/alpha.md) for renderer limits and experimental featur
 | --- | --- |
 | [Install Wet Pixels](docs/install.md) | Set up the skill in one project or run the program on its own. |
 | [Commands and examples](docs/program.md) | Import a pack, inspect timing and export sprites for any engine. |
+| [Re-ink at double resolution](docs/refine.md) | Double the resolution of a sheet or drawing and keep its timing and sockets. |
+| [Pixel effects](docs/vfx.md) | Put a shield around a sprite, time a flash to a hand socket or try all 25 effects at the wharf. |
 | [Your first room](docs/game.md) | Give a moving hand a lamp and make a planted foot leave a print. |
 | [Corrections](docs/corrections.md) | Trace a pixel, preview the poses a change would affect and undo it. |
 | [Light](docs/light.md) · [Weather](docs/weather.md) · [Depth](docs/ranks.md) | Try the experimental controls and see where they still need work. |

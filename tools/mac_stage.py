@@ -7,6 +7,7 @@ import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,21 @@ class Stage:
     version: str = __version__
 
 
+def _export_preset(release) -> str:
+    preset = Path(__file__).with_name("macos.cfg").read_text(encoding="utf-8")
+    for key in ("application/short_version", "application/version"):
+        preset, count = re.subn(
+            rf'^{key}="[^"\n]*"$',
+            lambda _: f'{key}="{release.version}"',
+            preset,
+            flags=re.MULTILINE,
+        )
+        if count != 1:
+            raise ValueError(f"Expected one {key} in the macOS export preset")
+    app_id = "viewer" if release.slug == "wet-pixels" else release.slug.replace("-", "")
+    return preset.replace("local.wetpixels.viewer", "local.wetpixels." + app_id)
+
+
 def build(project, folder, executable, templates, release):
     if not all((project / file).is_file() for file in ("project.godot", *release.files)):
         raise ValueError(f"Provide the compiled {release.title} project folder")
@@ -37,13 +53,7 @@ def build(project, folder, executable, templates, release):
         raise ValueError("Build outside the source project")
     source = folder / "source"
     shutil.copytree(project, source, ignore=shutil.ignore_patterns(".godot", "*.uid", "*.import"))
-    preset = Path(__file__).with_name("macos.cfg").read_text(encoding="utf-8")
-    preset = preset.replace('version="0.2.0"', f'version="{release.version}"')
-    app_id = "viewer" if release.slug == "wet-pixels" else release.slug.replace("-", "")
-    (source / "export_presets.cfg").write_text(
-        preset.replace("local.wetpixels.viewer", "local.wetpixels." + app_id),
-        encoding="utf-8",
-    )
+    (source / "export_presets.cfg").write_text(_export_preset(release), encoding="utf-8")
     home = folder / "build-home"
     env = godot._isolated(home)
     binary = godot._engine(executable, env)

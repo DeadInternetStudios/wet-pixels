@@ -11,6 +11,7 @@ from PIL import Image
 
 from . import stage, stage_motion, stage_parts, stage_preview
 from .brush import hex_color, integer
+from .cel_pages import Pages
 from .stage_paint import MATERIALS, _slope, cutout, number
 from .vault import read_json
 
@@ -222,6 +223,7 @@ def _origin(info, plan, base, face):
     if (base / path).is_dir():
         record = read_json(base / path / "drawing.json")
         layers = record["layers"]
+        sheets = Pages.read(record) if record.get("schema") == 2 else None
         if face.get("score", {}).get("flattened"):
             info.pop("part", None)
         pose = 0 if "motion" in actor else info["pose"]
@@ -245,15 +247,23 @@ def _origin(info, plan, base, face):
                 dx, dy = tracks[layer["name"]][info["phase"]]
                 point = [point[0] - round(dx * force), point[1] - round(dy * abs(force))]
             slot = layer["cels"][pose]
-            file = path / "layers" / layer["name"] / f"{slot:04d}.png"
+            filename = f"{slot:04d}.png"
+            local = point
+            cw, ch = record["size"]
+            if sheets is not None:
+                filename, u, v = sheets.address(slot)
+                point = [u + local[0], v + local[1]]
+            file = path / "layers" / layer["name"] / filename
             with Image.open(base / file) as image:
                 color = (
                     image.convert("RGBA").getpixel(tuple(point))
-                    if (0 <= point[0] < image.width and 0 <= point[1] < image.height)
+                    if (0 <= local[0] < cw and 0 <= local[1] < ch)
                     else None
                 )
             if (not color or not color[3]) and "part" not in info:
                 continue
+            if sheets is not None:
+                info["in_cel"] = local
             info.update(
                 file=file.as_posix(),
                 part=layer["name"],

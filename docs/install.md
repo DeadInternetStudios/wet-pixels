@@ -27,7 +27,7 @@ The Python distribution is `wet-pixels`. Import it as `wet_pixels`. The commands
 
 ## From a ZIP
 
-[Download Wet Pixels 0.2.0 alpha.1](https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1). Choose one of the four ZIPs below. Each includes the [MIT license](../LICENSE). The program still reports `Wet Pixels 0.2.0`.
+For [Wet Pixels 0.3.0 alpha.1](alpha.md), choose one of the four ZIPs below. Published builds are on the [releases page](https://github.com/DeadInternetStudios/wet-pixels/releases). Each ZIP includes the [MIT license](../LICENSE). Run `pixel --version` to check for `Wet Pixels 0.3.0`.
 
 | File | How to use it |
 | --- | --- |

@@ -4,6 +4,8 @@
 | --- | --- |
 | [Install Wet Pixels](docs/install.md) | Set up the skill in one project or run the program on its own. |
 | [Commands and examples](docs/program.md) | Import a pack, inspect timing and export sprites for any engine. |
+| [Re-ink at double resolution](docs/refine.md) | Double the resolution of a sheet or drawing and keep its timing and sockets. |
+| [Pixel effects](docs/vfx.md) | Put a shield around a sprite, time a flash to a hand socket or try all 25 effects at the wharf. |
 | [Your first room](docs/game.md) | Give a moving hand a lamp and make a planted foot leave a print. |
 | [Corrections](docs/corrections.md) | Trace a pixel, preview the poses a change would affect and undo it. |
 | [Light](docs/light.md) · [Weather](docs/weather.md) · [Depth](docs/ranks.md) | Try the experimental controls and see where they still need work. |

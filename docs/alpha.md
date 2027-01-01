@@ -1,39 +1,39 @@
-# Wet Pixels 0.2.0 alpha.1
+# Wet Pixels 0.3.0 alpha.1
 
-[Download the alpha](https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1) · [Install](install.md) · [Check a download](../SECURITY.md#check-a-release)
+[Install](install.md) · [Check a download](../SECURITY.md#check-a-release) · [Published releases](https://github.com/DeadInternetStudios/wet-pixels/releases)
 
-This update adds the MIT notice to all four ZIPs, the [Contributor Covenant](../CODE_OF_CONDUCT.md) and guides for [accessibility](../ACCESSIBILITY.md), [security](../SECURITY.md) and [contributing](../CONTRIBUTING.md). The compiler and Godot runtime are unchanged. `pixel --version` still reports `Wet Pixels 0.2.0`.
+Watch [Tidekeeper](../launch/tidekeeper.mp4) for a one-minute tour of the new [pixel effects](vfx.md). The [visual index](../launch/tidekeeper-index.png) lists all 43 styles by their first featured shot. Follow the [shot guide](vfx.md#tidekeeper) for the action or [read the sound descriptions](vfx.md#sound-and-music).
 
-The alpha adds a way to reuse painted pixels across poses and trace a visible pixel back to
-its drawing. It also includes a live viewer, corrections and a save API. [Export a sprite sheet](program.md#export-a-sprite-for-any-engine) with Python and Pillow
-or build a [first room](game.md) for the Godot runtime.
+## What’s new
 
-## What to try
+- **25 effect families and 43 styles.** Wet Pixels adapts [Hugo Duprez’s Sprite Fusion library](https://www.spritefusion.com/pixel-art-vfx). Draw a transparent animation, wrap a shield around an existing sprite or attach a flash to a moving hand. Seeded timing keeps each replay consistent.
+- **Light and reflections in Godot.** Stage effects can pass behind an actor, light nearby surfaces and appear in water. Start and stop cues from game code, move them to an impact point and restore them with the [stage journal](state.md).
+- **[Re-ink at 2×](refine.md).** Give each ink a shade, paint and light color. `pixel refine` doubles a PNG, sheet or editable drawing and scales its registration points. Install the optional dependency with `python -m pip install ".[refine]"` in the source folder.
+- **Experimental tools.** The source also includes layered Aseprite exchange, atlas and folio tools, landscape rendering and water simulation. These library interfaces can change. The optional flume solver needs NumPy and a C++17 compiler on a POSIX host.
 
-| Goal | Start here |
-| --- | --- |
-| Reuse painted layers or repeated cels | [Compose an actor](corrections.md) |
-| Inspect gaps between moving layers | [Run a reveal audit](game.md#check-what-the-motion-uncovers) |
-| Review and undo a correction | [Edit a pose](corrections.md#edit-a-pose) |
-| Find the drawing and light behind a pixel | [Trace a screen pixel](corrections.md#trace-a-screen-pixel) |
-| See each save in the viewer | [Run a live scene](../README.md#work-on-a-running-scene) |
-| Restore tracks and water after a save | [Save a live stage](state.md) |
+## Try it
 
-## Compatibility
+In the [installed source folder](install.md#from-the-source-folder), list the effects, render a slash and build the [wharf example](../examples/spells.py).
 
-Existing plans keep their baked poses and original standalone viewer. A regression test compiles
-the original first-room plan and compares the complete output against the baseline for each
-supported Python and Pillow pair. The playable example now uses a shorter awning to expose
-the street to rain. New options select the current viewer. To use the save API alone, add `"state": true` to the plan.
-Syncing into a game installs the current add-on for either kind of stage.
+```sh
+pixel vfx list
+pixel vfx slash --seed 19 -o build/slash.apng
+python examples/spells.py -o build/spells
+```
 
-The first-room maple has 84 original cels of 84 × 64 pixels. Its five cropped paint layers occupy
-7,575 texels per map, compared with 451,584 for the original cels. These counts exclude padding,
-identity maps, runtime pages and the rest of the scene. The baked bank remains available for
-comparison and for drawings with separate maps, fabric or soft edges.
+Open `build/spells/game/project.godot` in Godot 4.8 stable and press **F5**. The project plays all 25 families using the bundled art. For sprite sheets and transparent animations, Python 3.10+ and Pillow 10+ are enough.
 
-## Experimental options
+## Upgrading from 0.2.0
 
+Install into a fresh folder and check that `pixel --version` reports `Wet Pixels 0.3.0`. The [previous alpha](https://github.com/DeadInternetStudios/wet-pixels/releases/tag/v0.2.0-alpha.1) remains available.
+
+Plans using the original viewer keep it. A regression test compares every byte of the original first-room build on the two [tested Python and Pillow pairs](../VERIFY.md). A plan with `vfx` uses the current viewer. To use the save API alone, add `"state": true` to the plan.
+
+[Syncing a managed stage](program.md#hand-off-to-a-game) installs the current add-on. Preview the changes with `pixel godot sync-stage NAME PLAN --project GAME --dry-run` before applying them. Check existing saves in a copy of the game. A seek samples the authored timeline. To reproduce player contacts and the ripples they caused, replay the journal.
+
+## Things to check in your scene
+
+- Effects have four temporary light slots alongside eight stage lamps. Use [weather controls](weather.md) for physical wetness and snow accumulation. See [effect settings and limits](vfx.md) before baking a large atlas.
 - [Depth ranks](ranks.md) let actors on the same row share a lighting surface. Ranks can
   change bounce light and the timing of background wind. The 120-actor scene still needs a
   performance check on a 2020-class laptop with integrated graphics. Profile your own scenes.
@@ -48,9 +48,6 @@ comparison and for drawings with separate maps, fabric or soft edges.
 
 ## Distribution
 
-[Installation](install.md) covers the source, Python program, Godot add-on and agent skill for Claude Code and Codex.
-The source archive includes both videos, the three stills, editable examples and tests.
-The Python program needs Pillow. The game runs in Godot without Python. Use the Compatibility
-renderer in Godot 4.8 stable. Lit captures require a graphics device.
+The [installation guide](install.md) covers the source, Python program, Godot add-on and agent skill for Claude Code and Codex. The source archive includes three films, the [screenshots](../README.md#screenshots), the visual index, examples and tests. The Godot game runs without Python. Use the Compatibility renderer in Godot 4.8 stable. Lit captures require a graphics device.
 
-The software and its documentation use the [MIT license](../LICENSE). See [credits and artwork terms](../NOTICE.md) and the [verification guide](../VERIFY.md).
+The software and documentation use the [MIT license](../LICENSE). The [Sprite Fusion MIT notice](../skills/pixel/scripts/wet_pixels/addons/wet_pixels/SPRITE_FUSION_LICENSE.txt) travels with all four ZIPs. See [credits and artwork terms](../NOTICE.md) for the films and the ZeggyGames character pack. The release contains no character sheets from that pack.

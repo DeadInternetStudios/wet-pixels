@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from .cel_pages import Pages
 from .pack_index import _disk_path, _parts
 from .vault import read_json, slug
 
@@ -78,6 +79,11 @@ def _paint_entries(plan):
                     entry = platform.get(name)
                     if isinstance(entry, (str, dict)):
                         yield entry
+    effects = plan.get("vfx")
+    if isinstance(effects, list):
+        for cue in effects:
+            if isinstance(cue, dict) and isinstance(cue.get("sprite"), str):
+                yield {"source": cue["sprite"]}
     actors = plan.get("actors")
     if isinstance(actors, list):
         for actor in actors:
@@ -120,12 +126,18 @@ def _drawing_cels(data):
     frames = data.get("frames")
     if not isinstance(frames, list):
         raise ValueError("Malformed drawing frames")
+    sheets = Pages.read(data) if data.get("schema") == 2 else None
     for layer in data["layers"]:
         if not isinstance(layer, dict):
             raise ValueError("Malformed drawing layer")
         name, cels = slug(layer.get("name")), layer.get("cels")
         if not isinstance(cels, list) or len(cels) != len(frames):
             raise ValueError("Malformed drawing cels")
+        if sheets is not None:
+            sheets.verify_slots(cels)
+            for page in sheets.pages():
+                yield Path("layers", name, sheets.name(page))
+            continue
         for i, index in enumerate(cels):
             if type(index) is not int or not 0 <= index <= i or cels[index] != index:
                 raise ValueError("Invalid drawing cel reference")

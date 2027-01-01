@@ -57,6 +57,7 @@ def files_in(directory: Path) -> Iterator[Path]:
 def program_files(package: Path) -> Iterator[Path]:
     addon = package / "addons" / "wet_pixels"
     compat = package / "compat_020"
+    flume_source = package / "flume.cpp"
     manifest = compat / "manifest.json"
     paths = list(files_in(package))
     frozen = set()
@@ -73,7 +74,7 @@ def program_files(package: Path) -> Iterator[Path]:
         elif relative.parts[0] == compat.name:
             if path in frozen:
                 yield path
-        elif path.suffix == ".py" or addon in path.parents:
+        elif path.suffix == ".py" or path == flume_source or addon in path.parents:
             yield path
 
 

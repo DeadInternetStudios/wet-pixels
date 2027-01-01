@@ -122,10 +122,13 @@ def texture(face, frame, atlas, ident=None, *, scene=None, ms=0):
 
 
 def layout(scene, atlas, ms=0, *, ident=None, ownership=False):
-    """Orthographic paint without effects. A flat face changes depth by one per scanline."""
+    """Unlit paint and authored VFX. Pixel ownership stays with the underlying drawings."""
     w, h = scene["size"]
     canvas = Image.new("I", (w, h), -1) if ownership else Image.new("RGBA", (w, h), (5, 5, 8, 255))
     faces = []
+    effects = scene.get("vfx", ()) if not ownership else ()
+    mounts = {c["attach"]["actor"] for c in effects if "attach" in c}
+    actors = {}
     for face, pose, (x, depth, lift, flipped) in poses(scene, ms):
         flat = face["kind"] in ("floor", "top")
         cw, ch = face["cell"]
@@ -147,13 +150,25 @@ def layout(scene, atlas, ms=0, *, ident=None, ownership=False):
         else:
             paint = _repeat(paint, span)
         mask = cutout(paint)
+        if face["name"] in mounts:
+            rows = stage_motion.drape_rows(scene, face, ms) if "drape" in face else ()
+            registered = Image.new("L", (w, h))
+            registered.paste(mask, (x, depth - lift - span[1]))
+            actors[face["name"]] = (face, pose, (x, depth, lift, flipped), rows, registered)
         image = len(faces) if ownership else paint.convert("RGB")
         faces.append((x, depth, lift, flat, depth - lift - span[1], image, mask))
+    if effects:
+        from . import stage_vfx
+
+        for x, depth, flat, y, image, mask in stage_vfx.layers(scene, actors, ms):
+            faces.append((x, depth, None, flat, y, image, mask))
     for row in range(h):
         layers = []
         for x, z, lift, flat, y, im, mask in faces:
             if y <= row < y + mask.height:
                 depth = row + 0.5 + lift if flat else z
+                if lift is None:
+                    depth = max(depth, row + 0.51)
                 layers.append((depth, x, row - y, im, mask))
         for _, x, v, im, mask in sorted(layers, key=lambda layer: layer[0]):
             rect = (0, v, mask.width, v + 1)
@@ -195,6 +210,16 @@ def exposures(scene, start, duration, fps, gif=False):
                         raise ValueError("Too many exposures. Render a shorter take.")
             if not face["loop"]:
                 break
+    # Retain short one-shots even at a low preview rate. Sample at exact
+    # integer boundaries so a fractional hold cannot drift by a frame.
+    if "vfx" in scene:
+        from .vfx_catalog import changes
+
+        for cue in scene["vfx"]:
+            for at in changes(cue, start, stop):
+                boundaries.add(at)
+                if len(boundaries) > 8193 * minimum:
+                    raise ValueError("Too many exposures. Render a shorter take.")
     times = [start]
     for b in sorted(boundaries):
         delta = b - times[-1]

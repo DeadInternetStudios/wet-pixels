@@ -113,6 +113,50 @@ def parser():
     wind.add_argument("--phases", type=int, help="Tied strip cels per strength (1-64, default 8)")
     wind.add_argument("--ms", type=int, help="Hold per cel in milliseconds (strip 80, clusters 100)")
     _out(wind)
+    vfx = add(
+        "vfx",
+        help="List or render Sprite Fusion pixel effects",
+        usage="pixel vfx list [--json] | pixel vfx KIND -o PATH [options]",
+    )
+    vfx.add_argument(
+        "kind", metavar="KIND", help="Effect slug, or 'list' for available effects and variants"
+    )
+    vfx.add_argument("--json", action="store_true", help="Print the effect catalog as JSON with 'list'")
+    vfx.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        metavar="PATH",
+        help="New drawing directory or .png, .apng, .gif or .webp file",
+    )
+    vfx.add_argument("--variant", help="Named mode from the effect catalog")
+    vfx.add_argument("--sprite", type=Path, help="Local PNG artwork for a custom pickup")
+    vfx.add_argument("--on", type=Path, help="Wrap an existing drawing or PNG in editable effect layers")
+    vfx.add_argument("--socket", help="Follow this socket on every cel of --on")
+    vfx.add_argument("--padding", type=int, help="Extra pixels on each side of --on")
+    vfx.add_argument(
+        "--offset", nargs=2, type=int, metavar=("DX", "DY"), help="Nudge the registered origin"
+    )
+    vfx.add_argument(
+        "--size", nargs=2, type=int, metavar=("W", "H"), help="Native canvas (default 192 × 128)"
+    )
+    vfx.add_argument("--at", nargs=2, type=int, metavar=("X", "Y"), help="Origin in native pixels")
+    vfx.add_argument("--lift", type=int, help="Height above the origin in native pixels")
+    vfx.add_argument(
+        "--to", nargs=2, type=int, metavar=("DX", "DY"), help="Pixel offset for a beam, bolt, arc or pickup"
+    )
+    vfx.add_argument("--seed", type=int, help="Repeatable random seed")
+    vfx.add_argument("--duration-ms", type=int, help="Effect duration in milliseconds")
+    vfx.add_argument("--fps", type=int, help="Animation samples per second")
+    vfx.add_argument("--scale", type=float, help="Effect size multiplier")
+    vfx.add_argument("--intensity", type=float, help="Effect intensity multiplier")
+    vfx.add_argument(
+        "--palette", nargs=5, metavar="#RRGGBB", help="Five quoted hex colours, darkest to brightest"
+    )
+    vfx.add_argument("--angle", type=float, metavar="DEGREES", help="Rotation in degrees")
+    vfx.add_argument("--flip", action="store_true", default=None, help="Mirror the effect horizontally")
+    vfx.add_argument("--wind", type=float, help="Signed wind strength")
+    vfx.add_argument("--at-ms", type=int, help="Time in milliseconds for a .png snapshot")
     audit = add("reveal", help="Find small gaps exposed by a layered motion track")
     _source(audit)
     audit.add_argument("--clusters", type=Path, required=True, help="Local motion JSON")
@@ -125,6 +169,19 @@ def parser():
     _source(ramps)
     ramps.add_argument("--proof", type=Path, help="New PNG with the proposed shade ramps")
     _out(ramps)
+    refine = add("refine", help="Re-ink a PNG or editable drawing at double resolution")
+    refine.add_argument("source", type=Path, help="Static PNG or editable drawing directory")
+    refine.add_argument("--ramps", type=Path, required=True, help="Artist-authored RGB ramp table in JSON")
+    refine.add_argument(
+        "--cell", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="Native cel size in a PNG sheet"
+    )
+    refine.add_argument("--allow-unlisted", action="store_true", help="Keep unlisted inks flat and fixed")
+    refine.add_argument("--no-detail", dest="detail", action="store_false", help="Skip quadrant shading")
+    refine.add_argument("--no-thin", dest="thin", action="store_false", help="Skip contour insets")
+    refine.add_argument(
+        "--no-diagonals", dest="diagonals", action="store_false", help="Skip corner adjustments"
+    )
+    _out(refine)
     values = add("values", help="Check visible contrast across times of day and weather")
     values.add_argument("plan", type=Path)
     values.add_argument("--rules", type=Path, required=True, help="Local contrast rules in JSON")
@@ -483,6 +540,37 @@ def run(a):
                 )
             return emit(write_clusters(a.source, a.clusters, a.out, **opts))
         return emit(write(a.source, a.out, **opts))
+    if op == "vfx":
+        from . import vfx
+
+        options = {
+            key: value
+            for key, value in vars(a).items()
+            if key not in {"action", "kind", "out", "json", "size", "at_ms"} and value is not None
+        }
+        if a.kind == "list":
+            if options or a.out is not None or a.size is not None or a.at_ms is not None:
+                raise ValueError("vfx list only accepts --json")
+            catalog = vfx.catalog()
+            if a.json:
+                return emit(catalog)
+            for item in catalog:
+                playback = "loop" if item["loop"] else "one-shot"
+                variants = ", ".join(item["variants"])
+                modes = f" — variants {variants}" if variants else ""
+                print(
+                    f"{item['kind']:<16} {item['title']} "
+                    f"({item['category']}, {item['duration_ms']} ms, {playback}){modes}"
+                )
+            return
+        if a.json:
+            raise ValueError("Use --json with vfx list")
+        if a.out is None:
+            raise ValueError("Choose a new VFX output path with -o/--out")
+        if a.at_ms is not None and a.out.suffix.lower() != ".png":
+            raise ValueError("Use --at-ms with a .png output")
+        target = {key: options.pop(key) for key in ("on", "padding", "socket") if key in options}
+        return emit(vfx.write({"kind": a.kind, **options}, a.out, size=a.size, at_ms=a.at_ms, **target))
     if op == "live":
         from .live import run
 
@@ -512,6 +600,21 @@ def run(a):
         from .ramps import write
 
         return emit(write(a.source, a.out, a.proof))
+    if op == "refine":
+        from .refine_cli import write
+
+        output = write(
+            a.source,
+            a.ramps,
+            a.out,
+            cell=a.cell,
+            allow_unlisted=a.allow_unlisted,
+            detail=a.detail,
+            thin=a.thin,
+            diagonals=a.diagonals,
+        )
+        print(output)
+        return
     if op == "values":
         from .values import audit
 

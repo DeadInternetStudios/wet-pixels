@@ -3,7 +3,7 @@ const float C = 0.894427191;
 const float S = 0.4472135955;
 const int MAX_FACES = 32;
 const int MAX_LIGHTS = 8;
-const int CONFIG = 40;
+const int CONFIG = MAX_FACES + MAX_LIGHTS;
 uniform sampler2D world_table : filter_nearest, repeat_disable;
 uniform sampler2D art : filter_nearest, repeat_disable;
 uniform sampler2D slope_map : filter_nearest, repeat_disable;
@@ -13,6 +13,12 @@ const int PAGE_BASE = 8192;
 
 vec4 entry(int column, int row) {
     return texelFetch(world_table, ivec2(column, row), 0);
+}
+
+// Columns 0 and 1 retain the eight original lamp records. Excess
+// transient lamps use columns 2 and 3 without moving the patch table.
+vec4 lamp_entry(int column, int i) {
+    return entry(column+2*(i/MAX_LIGHTS),MAX_FACES+i%MAX_LIGHTS);
 }
 
 struct Face {
@@ -315,12 +321,12 @@ vec3 direct_terms(int idx, Face f, vec3 p, vec3 n, vec3 dir, float specular, flo
     if (lamp_scale <= 0.) { return energy; }
     int count = int(entry(0,CONFIG).w);
     for (int i=0; i<count; i++) {
-        vec4 lamp = entry(0, MAX_FACES+i);
+        vec4 lamp = lamp_entry(0,i);
         vec3 delta = lamp.xyz-p;
         float dist = max(length(delta),.001);
         if (dist >= lamp.w) { continue; }
         vec3 l = delta/dist;
-        vec3 power = entry(1,MAX_FACES+i).rgb * reach(dist,lamp.w) * lamp_scale;
+        vec3 power = lamp_entry(1,i).rgb * reach(dist,lamp.w) * lamp_scale;
         if (dot(power, power) == 0.) { continue; }
         int stopped = blocker(idx,-1,p,lamp.xyz);
         float open = stopped < 0 ? 1. : 0.;
@@ -341,7 +347,7 @@ vec3 direct_terms(int idx, Face f, vec3 p, vec3 n, vec3 dir, float specular, flo
             float rim = sq(edge)*(.32+.6*grazing);
             glint += e*rim*(.57+specular);
             float spec = reach(dist, lamp.w * 1.65) * sq(edge) * open;
-            glint += spec * entry(1,MAX_FACES+i).rgb * .139 * lamp_scale;
+            glint += spec * lamp_entry(1,i).rgb * .139 * lamp_scale;
         }
     }
     return energy;
@@ -370,8 +376,8 @@ vec3 bulb_glow(vec3 p) {
     vec3 radiance = vec3(0.);
     int count = int(entry(0,CONFIG).w);
     for (int i=0; i<count; i++) {
-        vec3 lamp = entry(0,MAX_FACES+i).xyz;
-        vec4 light = entry(1,MAX_FACES+i);
+        vec3 lamp = lamp_entry(0,i).xyz;
+        vec4 light = lamp_entry(1,i);
         if (light.a < .001) { continue; }
         vec2 d = abs(project_point(p-lamp));
         float r2 = dot(d,d);
@@ -521,7 +527,7 @@ vec3 mirror_ray(int owner, vec3 point, vec3 ray, out float distance_to) {
     return pigment*(light+mat.g*entry(4,first).x*2.)+shine+ramp_delta(f,uv,pigment,light,key,shift);
 }
 
-vec3 wet_mirror(int owner, vec3 pos, vec3 n, float film, vec2 ripples) {
+vec3 wet_mirror(int owner, vec3 pos, vec3 n, float film, vec2 ripples, out vec4 trace) {
     vec2 grid = floor(vec2(pos.x,pos.z*S));
     float t = entry(2,CONFIG).x;
     float wave = sin(grid.y*2.7 + grid.x*.17 + t*1.9);
@@ -531,11 +537,12 @@ vec3 wet_mirror(int owner, vec3 pos, vec3 n, float film, vec2 ripples) {
     vec3 ray = normalize(vec3(spread.x,S+spread.y,-C));
     float path;
     vec3 reflected = mirror_ray(owner,pos,ray,path);
+    trace = vec4(ray,path);
     float fade = 1.-smoothstep(8.,145.,path);
     reflected *= .18+.48*fade;
     int count = int(entry(0,CONFIG).w);
     for (int i=0; i<count; i++) {
-        vec4 lamp = entry(0,MAX_FACES+i);
+        vec4 lamp = lamp_entry(0,i);
         vec3 delta = lamp.xyz-pos;
         if (delta.y < .01) { continue; }
         vec3 l = normalize(delta);
@@ -545,7 +552,7 @@ vec3 wet_mirror(int owner, vec3 pos, vec3 n, float film, vec2 ripples) {
         float dy = dot(l,vec3(0.,C,S))-spread.y;
         float streak = exp(-sq(dx/(1.1 + .014*d))-sq(dy*2.65));
         float sheen = exp(-sq(dx/(3.+.04*d))-sq(dy*1.95));
-        vec4 bulb = entry(1,MAX_FACES+i);
+        vec4 bulb = lamp_entry(1,i);
         float energy = (.68*streak+.26*sheen)*reach(d,lamp.w*1.75)*entry(4,owner).y;
         if (energy>.0002) {
             reflected += (bulb.rgb+.09*vec3(length(bulb.rgb))*streak)*

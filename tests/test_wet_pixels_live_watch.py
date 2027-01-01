@@ -141,6 +141,22 @@ class LiveWatch(unittest.TestCase):
         self.file("drawing/layers/ink/0001.png", b"not referenced now")
         self.assertFalse(watch.changed())
 
+    def test_layer_sheets_only_watch_published_pages(self):
+        self.plan_with(actors=[{"source": "drawing"}])
+        d = Drawing(11, 7, count=7)
+        d.add_layer("shade", "mask")
+        d.save(self.root / "drawing", sheets=(2, 2))
+        watch = self.watch()
+        for filename in ("0001.png", "sheet-0002.png"):
+            self.file(f"drawing/layers/ink/{filename}")
+        self.assertFalse(watch.changed())
+        for layer in ("ink", "shade"):
+            for i in (0, 1):
+                name = f"drawing/layers/{layer}/sheet-{i:04d}.png"
+                self.file(name)
+                self.assertTrue(watch.changed(), name)
+                self.assertFalse(watch.changed())
+
     def test_tracks_every_paint_entry_and_clip_inheritance(self):
         self.plan_with(
             backdrop="night.ora",

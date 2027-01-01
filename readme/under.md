@@ -1,12 +1,12 @@
-## What the camera sees
+## One lamp, four views
+
+At 9.8 seconds in **Last Train**, the fight is frozen. A blue lamp moves over the samurai. Its reflection follows it across the platform while the shadows slide the other way.
 
 <p align="center">
-  <a href="launch/moon-gate-layers.png"><img src="launch/moon-gate-layers.png" width="768" alt="Nine views of a single parry. The bridge turns sideways, revealing the flat scenery, the unlit paint and the normal map."></a>
+  <a href="launch/last-train-light.png"><img src="launch/last-train-light.png" width="768" alt="The same instant in Last Train. The top row shows direct light and shadows, then bounced light amplified five times. The bottom row shows puddle reflections and the finished scene."></a>
 </p>
 
-The fox stands on a flat cutout. The paving runs back to the railing. The sky sits behind both. Turn the scene sideways and you can see which drawings stand upright, which lie flat and where the shadows fall.
-
-I moved the camera for this film. In a game, the stage keeps the camera fixed to the pixel grid. Moon Gate is a studio demo. To run a scene and edit its source, try the [first room](docs/game.md).
+Look for the blue edge of the coat in the upper right. That view amplifies bounced light five times. [Explore the four views](docs/last-train.md#one-lamp-four-views) or [move a lamp in the first room](docs/game.md).
 
 ## Fix a pixel once
 

@@ -30,7 +30,7 @@ PROBE_VIEWS = ("sky", "sun", "lamp", "secondary", "step", "blocker", "key", "ene
 def compiled_files(folder: Path) -> tuple[str, ...]:
     """Files shipped with a stage. Leave link and missing-file checks to the copying boundary."""
     required = ("stage.tscn", "paint.png", "slope.png", "response.png")
-    optional = ("ident.png", "tone.png", "ramps.png")
+    optional = ("ident.png", "tone.png", "ramps.png", "vfx.png")
     return required + tuple(n for n in optional if (folder / n).is_symlink() or (folder / n).exists())
 
 
@@ -403,6 +403,7 @@ def prepare(spec, base, atlas):
             "lights",
             "bounce",
             "environment",
+            "vfx",
             "interaction",
             "shadows",
             "reflections",
@@ -468,6 +469,10 @@ def prepare(spec, base, atlas):
     if pages:
         scene["pages"] = pages
     scene["lights"] = _lights(spec, w, h, foot, scene["surfaces"])
+    if "vfx" in spec:
+        from . import stage_vfx
+
+        stage_vfx.configure(spec["vfx"], scene, base=base)
     stage_interaction.configure(spec, scene, atlas)
     if ranked:
         from . import stage_ranks
@@ -534,6 +539,8 @@ def _project(dest, scene, *, legacy=False):
         maps.append("ident")
     if "tone" in scene:
         maps.extend(("tone", "ramps"))
+    if "vfx_bank" in scene:
+        maps.append("vfx")
     lines = [
         f"[gd_scene load_steps={len(maps) + 2} format=3]",
         "",
@@ -563,7 +570,17 @@ def _project(dest, scene, *, legacy=False):
     ):
         lines.append(f"{k} = " + json.dumps(scene[k]))
     recipe = {k: scene[k] for k in ("size", "horizon", "keys", "cycle_ms", "lights", "surfaces")}
-    for key in ("environment", "interaction", "pages", "faces", "spares", "tone", "field"):
+    for key in (
+        "environment",
+        "interaction",
+        "pages",
+        "faces",
+        "spares",
+        "tone",
+        "field",
+        "vfx",
+        "vfx_bank",
+    ):
         if key in scene:
             recipe[key] = scene[key]
     lines.append("recipe = " + json.dumps(recipe, ensure_ascii=True, separators=(",", ":")))
@@ -607,6 +624,10 @@ def build(plan, output, *, root=None, godot=True, allow_stale=False, layout=None
     sample(atlas, scene)
     with files.publish(output) as dest:
         scene["atlas"] = list(atlas.write(dest, layout=layout))
+        if "vfx" in scene:
+            from . import stage_vfx
+
+            stage_vfx.bake(scene, dest)
         write_json(dest / "stage.json", scene)
         write_json(dest / "sources.json", {"sources": atlas.receipts})
         if godot:
@@ -616,6 +637,7 @@ def build(plan, output, *, root=None, godot=True, allow_stale=False, layout=None
                 and "faces" not in scene
                 and "tone" not in scene
                 and "field" not in scene
+                and "vfx" not in scene
                 and scene["view"] not in PROBE_VIEWS
                 and not any(
                     actor.keys() & {"motion", "compose", "fixes"} for actor in spec.get("actors", ())
@@ -626,6 +648,17 @@ def build(plan, output, *, root=None, godot=True, allow_stale=False, layout=None
         "folder": str(output),
         "size": scene["size"],
         "atlas": scene["atlas"],
+        **(
+            {
+                "vfx": {
+                    "cues": len(scene["vfx"]),
+                    "clips": len(scene["vfx_bank"]["clips"]),
+                    "atlas": scene["vfx_bank"]["size"],
+                }
+            }
+            if "vfx" in scene
+            else {}
+        ),
         **({"interaction": cost} if cost else {}),
         **({"warnings": atlas.warnings} if atlas.warnings else {}),
         **({"ranks": atlas.rank_report} if "faces" in scene else {}),

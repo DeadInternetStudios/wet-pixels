@@ -6,7 +6,7 @@ from .drawing import Drawing, Exposure, read_png
 from .placement import place
 from .retouch import make as corrections, apply as reapply
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = [
     "Drawing",
     "Exposure",

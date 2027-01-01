@@ -41,6 +41,7 @@ static func save(stage) -> Dictionary:
     var surface = stage._surface
     var edits := {"controls":controls(stage), "separate":stage._separate.duplicate(), "lamp_settings":{}}
     for key in MAPS: edits[key] = stage.get("_"+key).duplicate(true)
+    if stage._vfx: edits.vfx = stage._vfx.changes.duplicate(true)
     for id: String in stage._lamp_settings:
         # Keep the host edit independent of the recipe's attachment and orbit data.
         var bulb: Dictionary = stage._lamp_settings[id]
@@ -80,6 +81,14 @@ static func _edits_ok(stage, edits: Dictionary) -> bool:
     if not _matches(edits.get("controls"),controls(stage)): return false
     if edits.controls.view not in stage.VIEWS or edits.controls.probe_lamp not in range(8): return false
     if not edits.get("lamp_settings") is Dictionary or not edits.get("separate") is Array: return false
+    if stage._vfx:
+        if not edits.get("vfx") is Dictionary: return false
+        for id in edits.vfx:
+            var change = edits.vfx[id]
+            if not id is String or not _matches(change, stage._vfx.LOCKED): return false
+            if change.ms < 0 or not stage._vfx.accepts(id, change.at): return false
+    elif edits.has("vfx"):
+        return false
     var bulbs := {}
     for light: Dictionary in stage.recipe.lights: bulbs[light.name] = light
     for id in edits.lamp_settings:
@@ -165,6 +174,7 @@ static func restore(stage, data: Dictionary) -> bool:
     var edits: Dictionary = data.overrides
     for key in CONTROLS: stage.set(key,edits.controls[key])
     for key in MAPS: stage.set("_"+key,edits[key].duplicate(true))
+    if stage._vfx: stage._vfx.changes = edits.vfx.duplicate(true)
     stage._lamp_settings.clear()
     for bulb: Dictionary in stage.recipe.lights:
         if edits.lamp_settings.has(bulb.name):

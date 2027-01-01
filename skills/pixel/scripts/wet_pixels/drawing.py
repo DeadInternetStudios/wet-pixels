@@ -1,7 +1,8 @@
 """Layered, editable cels with native coordinates and explicit timing.
 
-The on-disk contract is plain PNGs and a small drawing.json. Duplicate cels
-share disk bytes but each in-memory cel is independently editable.
+A small drawing.json accompanies either single-pose PNGs or native sheets.
+Repeated cels may share a single-pose file. Each pose remains independently
+editable in memory, and also on disk when saved as sheets.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 from .brush import Brush, integer, point, swatches
+from .cel_pages import Pages
 from .vault import canonical, read_json, write_json, slug
 
 ROLES = ("paint", "guide", "mask", "normal", "specular")
@@ -28,7 +30,7 @@ def _budget(w, h, count, layers):
         raise ValueError("Split this drawing into smaller assets or clips")
 
 
-def read_png(path, size=None):
+def read_png(path, size=None, *, max_side=None):
     if path.is_symlink():
         raise ValueError(f"Expected a local PNG at {path}")
     with Image.open(path) as source:
@@ -36,6 +38,8 @@ def read_png(path, size=None):
             raise ValueError(f"Use a static PNG for {path.name}")
         if size and source.size != tuple(size):
             raise ValueError(f"Wrong size for {path.name}, expected {size}")
+        if max_side is not None and max(source.size) > max_side:
+            raise ValueError(f"Choose a PNG at most {max_side} × {max_side} for {path.name}")
         _budget(*source.size, 1, 1)
         return source.convert("RGBA")
 
@@ -241,16 +245,29 @@ class Drawing:
                 digest.update(image.tobytes())
         return digest.hexdigest()
 
-    def save(self, path):
+    def save(self, path, *, sheets=False):
+        """Write a new directory. Opt in to layer sheets with True or (columns, rows).
+
+        Each page is at most 2048 pixels wide or high unless an individual
+        cel exceeds that dimension. Pose order, holds, pivots, untouched RGB
+        under transparency, and the drawing fingerprint survive either form.
+        """
         self.validate()
+        pages = None if sheets is False else Pages.layout(self.size, self.count, sheets)
         path = Path(path)
         path.mkdir(parents=True, exist_ok=True)
         if path.is_symlink() or any(path.iterdir()):
             raise ValueError("Save the drawing in a new directory")
         info = self.info()
+        if pages is not None:
+            info.update(schema=2, grid=[pages.columns, pages.rows])
         for layer, record in zip(self.layers, info["layers"]):
             folder = path / "layers" / layer.name
             folder.mkdir(parents=True)
+            if pages is not None:
+                record["cels"] = list(range(self.count))
+                pages.save(folder, layer.images)
+                continue
             indices = {}
             record["cels"] = []
             for i, im in enumerate(layer.images):
@@ -268,7 +285,11 @@ class Drawing:
             raise ValueError("Use a local drawing")
         data = read_json(path / "drawing.json")
         try:
-            if not isinstance(data, dict) or type(data.get("schema")) is not int or data.get("schema") != 1:
+            if (
+                not isinstance(data, dict)
+                or type(data.get("schema")) is not int
+                or data.get("schema") not in (1, 2)
+            ):
                 raise ValueError("Unknown drawing schema")
             layers = data["layers"]
             frames = data["frames"]
@@ -279,6 +300,7 @@ class Drawing:
             if not isinstance(palette, dict):
                 raise ValueError("The palette maps names to colours")
             _budget(w, h, len(frames), len(layers))
+            pages = Pages.read(data) if data["schema"] == 2 else None
             doc = cls(
                 w,
                 h,
@@ -297,6 +319,10 @@ class Drawing:
                 if directory.is_symlink():
                     raise ValueError(f"Use a local layer {name}")
                 ids = item["cels"]
+                if pages is not None:
+                    pages.verify_slots(ids)
+                    layer.images[:] = pages.load(directory, read_png)
+                    continue
                 if not isinstance(ids, list) or len(ids) != doc.count:
                     raise ValueError(f"Wrong cel count in {name}")
                 for i, j in enumerate(ids):

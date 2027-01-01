@@ -332,6 +332,22 @@ to `stage.load_state(snapshot)`. A mismatched bed or incompatible save returns `
 For debugging, set `stage.journal = true` before playing and call `stage.seek_live(ms)`
 to rewind to a recorded time. The next input or advance replaces the old future.
 
+## Sprite Fusion effects
+
+Use a `vfx` array in the editable plan. Run `pixel vfx list` for all 25 [Sprite Fusion effects](https://www.spritefusion.com/pixel-art-vfx) and named variants. Keep the [MIT notice](SPRITE_FUSION_LICENSE.txt) with the add-on.
+
+```json
+"vfx": [
+  {"name":"guard", "kind":"shield", "attach":{"actor":"courier"}, "scale":0.65},
+  {"name":"spark", "kind":"impact", "attach":{"actor":"courier","socket":"hand","depth":1}, "autoplay":false},
+  {"name":"torch", "kind":"fire", "at":[120,72], "seed":5, "light":0.75}
+]
+```
+
+The pivot or socket is resolved after the actor's current action, drape and facing. A mount and a fixed `at` position are mutually exclusive. Use `offset` for an extra screen-space shift. `start_ms`, `duration_ms`, `fps`, `loop` and `autoplay` control playback. `seed`, `scale`, `angle`, `flip`, `intensity`, `palette` and `wind` adjust the drawing. Four additional lights serve the brightest active effects. Rain and snow respect the stage's shelter setting. To accumulate snow or soak clothing, set the stage weather too.
+
+Call `stage.play_vfx("spark")` at a contact event, or pin that play with `stage.play_vfx("spark", Vector3(x, depth, lift))`. The latter leaves the actor free to move away. `stop_vfx(name)` stops playback and `restore_vfx(name)` returns to the authored schedule. `vfx_pose(name)` returns the last active point, facing and cel index or an empty dictionary. The same calls participate in deferred updates, saves and live replay.
+
 ## Directing a take
 
 | Input | Effect |
@@ -371,7 +387,7 @@ and receipts stay outside the generated stage. The textures contain selected art
 Sync again to refresh the same stage. Keep the hidden ownership files with the generated
 resources. An unexpected local edit stops the update. Preserve it in a separate source plan
 or choose another name. For manual copies, keep the scene beside `paint.png`, `slope.png`,
-`response.png` and any generated `ident.png`, `tone.png` and `ramps.png`. Moving a standalone
+`response.png` and any generated `ident.png`, `tone.png`, `ramps.png` and `vfx.png`. Moving a standalone
 project's main scene also requires updating `run/main_scene` in its `project.godot`.
 
 Use the Compatibility renderer, a viewport at the plan's resolution and integer display scaling. The stage creates its own current Camera3D. Use a dedicated SubViewport if the game already has a camera. Instance the synced stage as `Stage` below your game node. Sync defaults to `interactive = false` for game input. Set `interactive` in the plan if desired.
@@ -446,3 +462,80 @@ Replaying the current action does not restart it unless the third argument is tr
 | `events` | Ordered labels on this cel. A held cel returns the same labels on every read. |
 
 Project a point with `Vector2(point.x, point.y - point.z)`. Use the original three components when passing it to a stroke. Sockets and contacts live on pixel boundaries, so mirroring uses cell width minus x. Keep combat rules, event dispatch and collision in the game.
+
+## Side views and swimmers
+
+Use the scripts directly in an existing Godot scene. Create a 3D world in a
+SubViewport at the native pixel size. Give the viewport its own World3D if
+more than one camera can run at once. Display it with nearest filtering.
+
+```gdscript
+const Diorama = preload("res://addons/wet_pixels/landscape/diorama.gd")
+const Swimmer = preload("res://addons/wet_pixels/swimmer.gd")
+
+func place_animal(water: SubViewport, drawing: Image) -> void:
+    var room := Diorama.new()
+    water.add_child(room)
+    room.configure(water.size, 19.0)
+    var ink := Swimmer.cutout(drawing)
+    if ink.is_empty():
+        return
+    var paint := StandardMaterial3D.new()
+    paint.albedo_texture = ImageTexture.create_from_image(ink)
+    paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+    paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    var animal := Swimmer.new()
+    room.add_child(animal)
+    animal.rig(Swimmer.carve(ink), paint)
+    animal.scale = Vector3.ONE * 56.0
+    animal.position = room.upright(Vector2(90, 62), 85.0)
+    animal.pose(0.25)
+```
+
+The drawing should face right with a transparent surround. Keep the trimmed
+image and the mesh together. A school can share a mesh while each animal has
+its own 17 bone poses. Advance `pose` in cycles. Use `Swimmer.pin(ink, pixel)`
+once on the prepared image, then `animal.follow(pin)` after each pose for a
+moving attachment. The result is local to the animal. Apply the animal's
+transform to put it in the room.
+
+Use `room.paper(row, material)` for a vertical painting at a floor row and
+`room.floor_sheet(material)` for the horizontal plane. The materials supply
+the colour and reflection. A point on the painting reflects across its own
+contact row, so a nearby hull can sit closer to the viewer than the far bank.
+Use `room.pixel(point)` for the projected position after moving the camera.
+
+For frame events, keep one `cue_track.gd` instance per actor. Pass the same
+array to `cross(frames, index, wrapped)` on each update. This returns all
+markers crossed, including skipped cels. Call `finish()` to collect the end
+of a completed clip, or `seek()` to discard the rest of an interrupted one.
+
+### Preparing native art with Python
+
+With Pillow and NumPy installed, keep the full page as a separate image.
+Supply a transparent, isolated drawing for the individual sprite.
+
+```python
+from PIL import Image
+from wet_pixels import cane, chromolith, undulation
+
+with Image.open("scan.jpg") as source:
+    chromolith.page(source, 168, pigments=32).save("plate.png")
+with Image.open("cutout.png") as drawing:
+    chromolith.sprite(drawing, 56, pigments=14, eye=(0.13, 0.39, 0.012)).save("study.png")
+
+pole = cane.bend((43, 61), 42, -0.85, 0.72)
+thread = cane.droop(pole.tip, (97, 88), 64)
+exposure = undulation.beat(56, 0.25, origin=(15, 23, 0))
+```
+
+The span includes padding and sets the longest edge in pixels. The optional
+eye uses fractions of width, height and width for x, y and radius. The fill
+palette reserves up to three additional colours for outlines and glints.
+Keep an unprocessed copy for comparing the silhouette and narrow marks.
+
+`cane.bend` uses clockwise radians and preserves material length.
+`pole.at(distance)` locates a guide along the shaft. `cane.droop` fits a
+gravity curve between two sockets. `undulation.beat` is a drawing helper
+whose left-facing rest pose starts at the mouth and extends along positive
+x. Sample its chain at any phase to draw or compare individual exposures.

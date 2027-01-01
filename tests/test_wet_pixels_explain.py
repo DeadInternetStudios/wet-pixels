@@ -68,6 +68,22 @@ class Explain(unittest.TestCase):
         self.assertEqual([layer["part"] for layer in info["covers"]], ["inner", "ink"])
         self.assertNotIn("light", info)
 
+    def test_probe_locates_the_actual_stroke_on_a_later_sheet(self):
+        d = Drawing(8, 8, count=8, pivot=(4, 7))
+        for i in range(8):
+            d.cel("ink", i).image.putpixel((3, 4), (24 + i, 34, 170, 255))
+        d.save(self.root / "beds", sheets=(2, 2))
+        self.actor.pop("motion")
+        self.actor.pop("ms")
+        self.actor.update(source="beds", at=[60, 74])
+        self.save()
+        info = explain.trace(self.plan, 59, 71, ms=753, light=False)
+        self.assertEqual(info["pose"], 7)
+        self.assertEqual(info["in_cel"], [3, 4])
+        self.assertEqual(info["file"], "beds/layers/ink/sheet-0001.png")
+        self.assertEqual(info["source"], [11, 12])
+        self.assertEqual(info["ink"], "#1f22aa")
+
     def test_changed_ink_and_changed_offset_are_traceable(self):
         doc = Drawing.load(self.source)
         doc.cel("tips").dot("#cc00aa", (16, 27))

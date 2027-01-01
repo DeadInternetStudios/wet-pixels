@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled;
 #include "stage.gdshaderinc"
 #include "stage_weather.gdshaderinc"
+#include "stage_vfx.gdshaderinc"
 uniform int face_id;
 uniform int probe_lamp = 0;
 uniform sampler2D interaction_map : filter_nearest, repeat_disable;
@@ -78,7 +79,11 @@ void fragment() {
         ripple.xy += .19*gradient*film;
     }
     if (horizontal(face) && film>.001 && entry(1,CONFIG).z>.5) {
-        mirror = wet_mirror(face_id,p3,n,film,ripple.xy);
+        vec4 trace;
+        mirror = wet_mirror(face_id,p3,n,film,ripple.xy,trace);
+        if (entry(3,CONFIG+1).z > .5) {
+            mirror = vfx_pass(mirror,p3,true,true,trace,film);
+        }
         shine *= .35;
     }
     float dry = 1.-film*(horizontal(face) ? .36 : .11);
@@ -121,5 +126,8 @@ void fragment() {
     if (mode == 13) { color = vec3(float(max(0,obstacle))/255.); }
     if (mode == 14) { color = sqrt(key / (1. + key)); }
     if (mode == 15) { color = sqrt(energy / (1. + energy)); }
+    if (mode <= 1 && entry(3,CONFIG+1).z > .5) {
+        color = vfx_pass(color,p3,horizontal(face) && face_id == 1,false,vec4(0.),0.);
+    }
     ALBEDO = to_output(color);
 }

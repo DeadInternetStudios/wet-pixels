@@ -19,8 +19,45 @@ _ADDON_FILES = (
     "catchlight.gdshader",
     "drift.gdshader",
     "eaves.gd",
+    "folio.gd",
     "hinge.gd",
     "hinge.gdshader",
+    "landscape/airborne.gdshader",
+    "landscape/blocking.gd",
+    "landscape/book.gd",
+    "landscape/bounce.gdshader",
+    "landscape/brim.gdshaderinc",
+    "landscape/buoy.gd",
+    "landscape/carrier.gd",
+    "landscape/chorus.gd",
+    "landscape/chorus.gdshader",
+    "landscape/climate.gd",
+    "landscape/draped.gdshader",
+    "landscape/estuary.gdshader",
+    "landscape/exposures.gd",
+    "landscape/fan.gd",
+    "landscape/fan.gdshader",
+    "landscape/flight.gd",
+    "landscape/landscape.gd",
+    "landscape/light.gdshader",
+    "landscape/matter.gdshader",
+    "landscape/pass.gd",
+    "landscape/pigment.gdshader",
+    "landscape/pigment_pass.gd",
+    "landscape/plumes.gd",
+    "landscape/precipitation.gd",
+    "landscape/precipitation.gdshaderinc",
+    "landscape/receiver.gdshader",
+    "landscape/runoff.gd",
+    "landscape/season.gdshaderinc",
+    "landscape/silk.gd",
+    "landscape/silt.gdshader",
+    "landscape/surf.gdshaderinc",
+    "landscape/tempera.gdshader",
+    "landscape/varnish.gdshader",
+    "landscape/vista.gd",
+    "landscape/volume.gdshader",
+    "landscape/water.gd",
     "live.gd",
     "live.tscn",
     "palette.gdshader",
@@ -42,7 +79,10 @@ _ADDON_FILES = (
     "stage_shallows.gd",
     "stage_surface.gd",
     "stage_transfer.gdshader",
+    "stage_vfx.gd",
+    "stage_vfx.gdshaderinc",
     "stage_weather.gdshaderinc",
+    "SPRITE_FUSION_LICENSE.txt",
     "wick.gdshader",
 )
 _SCREEN_FILES = (
@@ -64,8 +104,10 @@ def _read_files(root, names):
     missing = []
     errors = []
     for name in names:
+        path = root / name
         try:
-            data = _read_existing(root / name)
+            _check_parents(path, root)
+            data = _read_existing(path)
         except (OSError, ValueError) as error:
             errors.append(str(error))
             continue

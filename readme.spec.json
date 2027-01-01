@@ -10,6 +10,7 @@
       "name": "wet-pixels",
       "look": { "motion": "lively" },
       "props": {
+        "layout": "social",
         "image": "readme/mark.png",
         "name": "Wet Pixels",
         "tagline": "Pixel art, solved. With dynamic lighting."

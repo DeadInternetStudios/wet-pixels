@@ -6,6 +6,7 @@ signal drop_landed(actor: String, at: Vector2, volume: float)
 
 const Lit = preload("stage.gdshader")
 const Transfer = preload("stage_transfer.gdshader")
+const Effects = preload("stage_vfx.gd")
 const Fabric = preload("stage_fabric.gd")
 const Field = preload("stage_field.gd")
 const Journal = preload("stage_journal.gd")
@@ -57,6 +58,7 @@ const VIEWS = ["lit", "paint", "normals", "shadow", "bounce", "reflection", "wea
 @export var ident: Texture2D
 @export var tone: Texture2D
 @export var ramps: Texture2D
+@export var vfx: Texture2D
 @export var recipe: Dictionary
 
 ## Batch several actor and light edits. In this mode either a regular _process
@@ -64,6 +66,7 @@ const VIEWS = ["lit", "paint", "normals", "shadow", "bounce", "reflection", "wea
 var defer_updates := false
 var playing := true
 var _journal: Journal
+var _vfx: Effects
 ## Opt in for a development recording. Disabling releases its memory.
 var journal := false:
     set(value):
@@ -202,6 +205,7 @@ func _ready() -> void:
 ## Install another compiled recipe. The live bench validates the maps before swapping them.
 func reload(next: Dictionary) -> bool:
     if not next.has_all(["surfaces","lights","size","keys","cycle_ms","horizon"]): return false
+    if next.has("vfx") != next.has("vfx_bank") or (next.has("vfx") and not vfx): return false
     if next.get("schema",1) != 1 or next.surfaces.is_empty(): return false
     for i: int in next.surfaces.size():
         var spec: Dictionary = next.surfaces[i]
@@ -306,6 +310,8 @@ func _configure(previous: Dictionary, rebuild: bool) -> void:
                     and spec.score.has("hold_ms"):
                 _fixed_banks[spec.name] = FixedBank.new(i,actor,state)
     if not previous.is_empty(): _prune_overrides()
+    _vfx = Effects.new(recipe, rows, _vfx) if recipe.has("vfx_bank") else null
+    if _vfx: rows = _vfx.start + 2*recipe.vfx.size()
     if _drips: rows += 2
     _table = Image.create_empty(5, rows, false, Image.FORMAT_RGBAF)
     if _world:
@@ -384,6 +390,7 @@ func _bind_face(i: int, create: bool) -> void:
     face.mesh.size = Vector2(spec.span[0], float(spec.span[1]) / (S if flat else C))
     var mat: ShaderMaterial = face.material_override
     if not create: _bind_maps(mat)
+    mat.set_shader_parameter("vfx_map", vfx)
     mat.set_shader_parameter("radiance_map", _cache.get_texture())
     mat.set_shader_parameter("face_id", i)
     mat.set_shader_parameter("probe_lamp", probe_lamp)
@@ -799,7 +806,6 @@ func _update(ms: int) -> void:
         var emission: Vector3 = light * light * float(bulb.power)
         _table.set_pixel(0, MAX_FACES + i, Color(p.x, p.z / C, p.y / S, bulb.range))
         _table.set_pixel(1, MAX_FACES + i, Color(emission.x, emission.y, emission.z, bulb.glow))
-    _table.set_pixel(0, CONFIG, Color(_canvas.x, _canvas.y, _planes.size(), recipe.lights.size()))
     _table.set_pixel(1, CONFIG, Color(VIEWS.find(view), float(shadows), float(reflections), bounce))
     _table.set_pixel(2, CONFIG, Color(float(ms) * 0.001, weather.hour, weather.wind, weather.mist))
     _table.set_pixel(3, CONFIG, Color(weather.rain, weather.snow, weather.wet, weather.cover))
@@ -808,7 +814,12 @@ func _update(ms: int) -> void:
     _table.set_pixel(0, CONFIG + 1, Color(sample_index - PATCH_START, recipe.horizon, distant, rings))
     _table.set_pixel(1, CONFIG + 1, _environment)
     _table.set_pixel(2, CONFIG + 1, _occlusion)
-    _table.set_pixel(3, CONFIG + 1, Color(shelter_end, 0, 0, 0))
+    var lamps: int = recipe.lights.size()
+    if _vfx:
+        lamps = _vfx.submit(self, ms, _table, shelter_end)
+    else:
+        _table.set_pixel(3, CONFIG + 1, Color(shelter_end, 0, 0, 0))
+    _table.set_pixel(0, CONFIG, Color(_canvas.x, _canvas.y, _planes.size(), lamps))
     if not _response.is_empty() and sample_index < PANEL_START:
         _table.fill_rect(Rect2i(0, sample_index, 5, PANEL_START-sample_index), Color(0,0,0,0))
     if _planes.size() > 8: _shadow_bounds()
@@ -1009,6 +1020,37 @@ func set_weather(values: Dictionary, seconds := 0.0) -> void:
         _weather[key] = {"initial":before[key], "start":_ms, "span":seconds * 1000.,
             "target":clampf(values[key], -1. if key == "wind" else 0., 1.)}
     _refresh()
+
+
+## Sample the last resolved clock and mount. Inactive effects have no pose.
+func vfx_pose(id: String) -> Dictionary:
+    return _vfx.poses.get(id, {}).duplicate() if _vfx else {}
+
+
+## Restart a named effect here, or follow its authored actor/socket when at is omitted.
+func play_vfx(id: String, at: Variant = null) -> bool:
+    if not _vfx or not _vfx.accepts(id, at): return false
+    if _journal: _journal.record(self,&"play_vfx",[id,at])
+    _vfx.edit(id, roundi(_ms) if _freeze_at < 0 else _freeze_at, true, at)
+    _refresh()
+    return true
+
+
+func stop_vfx(id: String) -> bool:
+    if not _vfx or not _vfx.accepts(id): return false
+    if _journal: _journal.record(self,&"stop_vfx",[id])
+    _vfx.edit(id, 0, false)
+    _refresh()
+    return true
+
+
+## Resume the original clock and attachment, including any authored start delay.
+func restore_vfx(id: String) -> bool:
+    if not _vfx or not _vfx.accepts(id): return false
+    if _journal: _journal.record(self,&"restore_vfx",[id])
+    _vfx.changes.erase(id)
+    _refresh()
+    return true
 
 
 ## Snapshot of the last resolved cel. Points use (x, depth, lift), boxes use screen pixels.
@@ -1307,6 +1349,7 @@ func _unhandled_input(event: InputEvent) -> void:
                 _actions.clear()
                 _actor_overrides.clear()
                 _overrides.clear()
+                if _vfx: _vfx.changes.clear()
                 _freeze_at = -1
                 view = "lit"
                 bounce = _default_bounce

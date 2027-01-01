@@ -25,6 +25,15 @@ done
 
 The release contains the clean `wet-pixels/` source directory and a ZIP of that same tree. The program, add-on and agent skill are separate archives. The packaging tests check retained paths, repeatable bytes, refusal to follow links and refusal to overwrite existing output. Review every proposed addition to [the file list](tools/core-files.txt).
 
+## Pixel effects
+
+```sh
+python tools/verify_vfx.py --graphics -o "$work/vfx"
+python tools/verify_vfx.py --program "$work/release/wet-pixels.zip" -o "$work/vfx-zip"
+```
+
+Run the engine checks sequentially in Godot 4.8 stable. The control probe checks the first and last cel of each of the 25 effects, moving and flipped sockets, invalid inputs, pinned restarts, saved state and live replay. With a graphics device, inspect `frames/` and `changes.json`. Every cue must change its paint comparison. A flame must change both reflected light and the energy view while leaving normals intact.
+
 ## Installation
 
 ```sh
