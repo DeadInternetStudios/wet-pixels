@@ -10,7 +10,7 @@
 
 <p align="center">
   <small>Gunfire, flashes and blood · <a href="launch/last-train.png">Still image</a></small><br>
-  <a href="launch/last-train.mp4">
+  <a href="https://deadinternetstudios.github.io/wet-pixels/launch/last-train.mp4">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="launch/last-train.png">
       <img src="launch/last-train.webp" width="768" alt="A samurai ducks between two gunmen on a rain-soaked platform. Four views show how a moving lamp casts shadows, lights the fighters and glints in the puddles.">

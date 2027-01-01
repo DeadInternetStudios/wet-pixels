@@ -2,7 +2,7 @@
 
 Wet Pixels adapts all 25 families from [Sprite Fusion’s Pixel Art VFX library](https://www.spritefusion.com/pixel-art-vfx) by Hugo Duprez. The [MIT notice](../skills/pixel/scripts/wet_pixels/addons/wet_pixels/SPRITE_FUSION_LICENSE.txt) travels with the add-on. Python draws the cels locally. Playback works offline.
 
-Watch all 43 built-in styles in [Tidekeeper](../launch/tidekeeper.mp4). The [visual index](../launch/tidekeeper-index.png) pairs each style with its command name and a time in the film. The [shot guide](#tidekeeper) groups them by scene.
+Watch all 43 built-in styles in [Tidekeeper](https://deadinternetstudios.github.io/wet-pixels/launch/tidekeeper.mp4). The [visual index](../launch/tidekeeper-index.png) pairs each style with its command name and a time in the film. The [shot guide](#tidekeeper) groups them by scene.
 
 ## Try a single effect
 
@@ -110,7 +110,7 @@ The renderer sorts near and far layers around actors, tests rain and snow agains
 
 ## Tidekeeper
 
-[Watch the short](../launch/tidekeeper.mp4) · [Browse the visual index](../launch/tidekeeper-index.png) · [Open the still](../launch/tidekeeper.png) · [Sound and music](#sound-and-music)
+[Watch the short](https://deadinternetstudios.github.io/wet-pixels/launch/tidekeeper.mp4) · [Browse the visual index](../launch/tidekeeper-index.png) · [Open the still](../launch/tidekeeper.png) · [Sound and music](#sound-and-music)
 
 The film runs for 60 seconds at 30 fps. It contains combat, lightning and camera shake. The opening reads “Based on VFX from our friends at SpriteFusion.com”. The table below lists the effects in each shot.
 

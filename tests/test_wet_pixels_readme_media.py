@@ -19,6 +19,7 @@ DESTINATION = r"""\(\s*(?:<([^>\n]+)>|([^\s)]+))(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\
 MARKDOWN_IMAGE = re.compile(r"!\[[^\]\n]*\]" + DESTINATION)
 MARKDOWN_LINK = re.compile(r"(?<!!)\[(?:[^\[\]\n]|\[[^\]\n]*\])*\]" + DESTINATION)
 PREVIEW_FORMATS = {".gif": "GIF", ".webp": "WEBP"}
+FILM_BASE = "https://deadinternetstudios.github.io/wet-pixels/"
 FEATURED_VIDEOS = tuple(
     PurePosixPath(f"launch/{name}.mp4") for name in ("last-train", "tidekeeper", "light-and-weather")
 )
@@ -87,7 +88,8 @@ class ReadmeMediaTests(unittest.TestCase):
         cls.previews = relative_media_paths(markup.images, *PREVIEW_FORMATS)
         cls.pictures = markup.pictures
         cls.links = markup.links
-        cls.videos = sorted(set(relative_media_paths(markup.links, ".mp4")))
+        cls.video_links = [link for link in markup.links if urlsplit(link).path.endswith(".mp4")]
+        cls.videos = sorted(PurePosixPath(link.removeprefix(FILM_BASE)) for link in cls.video_links)
         cls.manifest = set((ROOT / LIST).read_text(encoding="utf-8").splitlines())
 
     def public_file(self, relative):
@@ -209,6 +211,7 @@ class ReadmeMediaTests(unittest.TestCase):
                 png.verify()
 
     def test_three_distinct_mp4_links(self):
+        self.assertCountEqual(self.video_links, [f"{FILM_BASE}{path}" for path in FEATURED_VIDEOS])
         self.assertEqual(self.videos, sorted(FEATURED_VIDEOS))
         for relative in self.videos:
             with self.subTest(path=relative), self.public_file(relative).open("rb") as video:
@@ -230,7 +233,7 @@ class ReadmeMediaTests(unittest.TestCase):
         for href in (
             "https://www.spritefusion.com/",
             "https://www.spritefusion.com/pixel-art-vfx",
-            "launch/tidekeeper.mp4",
+            f"{FILM_BASE}launch/tidekeeper.mp4",
             f"{tidekeeper_guide}#tidekeeper",
             tidekeeper_index,
         ):
@@ -264,7 +267,7 @@ class ReadmeMediaTests(unittest.TestCase):
                 with Image.open(self.public_file(still), formats=("PNG",)) as poster:
                     self.assertFalse(poster.is_animated)
                     poster.verify()
-                self.assertEqual(relative_media_paths([href], ".mp4"), [video])
+                self.assertEqual(href, f"{FILM_BASE}{video}")
                 self.assert_looping_preview(self.public_file(preview))
                 linked_videos.append(video)
         self.assertEqual(linked_videos, list(FEATURED_VIDEOS))

@@ -1,6 +1,6 @@
 # Last Train
 
-[Watch the 30-second film](../launch/last-train.mp4) · [Open the still](../launch/last-train.png) · [Credits](../NOTICE.md#readme-media)
+[Watch the 30-second film](https://deadinternetstudios.github.io/wet-pixels/launch/last-train.mp4) · [Open the still](../launch/last-train.png) · [Credits](../NOTICE.md#readme-media)
 
 The film contains gunfire, flashes, stylized blood and a beheading. The 1080p60 video has two optional tracks. Choose **Stage notes** for lighting cues or **Sound captions** for the score and effects.
 

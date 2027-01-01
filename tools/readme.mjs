@@ -66,7 +66,11 @@ if (!fs.existsSync(safePath(root, notice)) || read(notice) !== license) {
 const bytes = Buffer.byteLength(result.markdown) + result.files
   .filter(f => f.path.endsWith('.svg')).reduce((n, f) => n + Buffer.byteLength(f.content), 0);
 if (bytes > WEIGHT_BUDGET) throw Error('README text and plates exceed the studio budget');
-const media = new Set([...result.markdown.matchAll(/(?:src|srcset|href)="(launch\/[^"]+)"/g)].map(m => m[1]));
+// Pages serves the same launch files with a playable video MIME type.
+const filmBase = 'https://deadinternetstudios.github.io/wet-pixels/';
+const media = new Set([...result.markdown.matchAll(/(?:src|srcset|href)="([^"]+)"/g)]
+  .map(([, url]) => url.startsWith(filmBase) ? url.slice(filmBase.length) : url)
+  .filter(file => file.startsWith('launch/')));
 let inline = 0, movies = 0;
 for (const file of media) {
   const size = fs.statSync(safePath(root, file)).size;

@@ -5,10 +5,10 @@
 The effects in *Tidekeeper* are based on the [Pixel Art VFX library](https://www.spritefusion.com/pixel-art-vfx) from our friends at [Sprite Fusion](https://www.spritefusion.com/). We adapted all 25 effects into 43 styles for Wet Pixels and used every one in this film.
 
 <p align="center">
-  <a href="launch/tidekeeper.mp4">
+  <a href="https://deadinternetstudios.github.io/wet-pixels/launch/tidekeeper.mp4">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="launch/tidekeeper.png">
-      <img src="launch/tidekeeper.webp" width="768" alt="The keeper raises a turquoise shield as lightning leaps from the jaws of a great antlered fish.">
+      <img src="launch/tidekeeper.webp" width="768" alt="SpriteFusion.com VFX + Wet Pixels. The keeper raises a turquoise shield as lightning leaps from the jaws of a great antlered fish.">
     </picture>
     <br>
     <strong>▶ Tidekeeper</strong> · 60 seconds · 1080p&nbsp;with&nbsp;sound
@@ -32,7 +32,7 @@ pixel vfx shield --on build/ghost --scale 0.6 --padding 48 -o build/protected.ap
 ## Light at three sizes
 
 <p align="center">
-  <a href="launch/light-and-weather.mp4">
+  <a href="https://deadinternetstudios.github.io/wet-pixels/launch/light-and-weather.mp4">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="launch/light-and-weather.png">
       <img src="launch/light-and-weather.webp" width="768" alt="Three drawings of the same mechanic at 16, 32 and 64 pixels under moving blue and amber lamps.">

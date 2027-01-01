@@ -2,7 +2,7 @@
 
 [Install](install.md) · [Check a download](../SECURITY.md#check-a-release) · [Published releases](https://github.com/DeadInternetStudios/wet-pixels/releases)
 
-Watch [Tidekeeper](../launch/tidekeeper.mp4) for a one-minute tour of the new [pixel effects](vfx.md). The [visual index](../launch/tidekeeper-index.png) lists all 43 styles by their first featured shot. Follow the [shot guide](vfx.md#tidekeeper) for the action or [read the sound descriptions](vfx.md#sound-and-music).
+Watch [Tidekeeper](https://deadinternetstudios.github.io/wet-pixels/launch/tidekeeper.mp4) for a one-minute tour of the new [pixel effects](vfx.md). The [visual index](../launch/tidekeeper-index.png) lists all 43 styles by their first featured shot. Follow the [shot guide](vfx.md#tidekeeper) for the action or [read the sound descriptions](vfx.md#sound-and-music).
 
 ## What’s new
 
