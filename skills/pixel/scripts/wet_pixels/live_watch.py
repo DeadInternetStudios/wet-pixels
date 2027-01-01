@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import stat
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,6 +13,8 @@ from .pack_index import _disk_path, _parts
 from .vault import read_json, slug
 
 _DIRECTORY = "directory"
+# Coarse filesystem clocks (up to two seconds on FAT) can hide another write.
+_RECHECK_NS = 2_000_000_000
 _READ = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
 _READ |= getattr(os, "O_BINARY", 0)
 
@@ -20,6 +23,7 @@ _READ |= getattr(os, "O_BINARY", 0)
 class _File:
     metadata: tuple[int, ...] | None = None
     content: bytes | str | None = None
+    recheck: bool = False
 
 
 def _file(path, previous):
@@ -37,15 +41,21 @@ def _file(path, previous):
             info.st_mtime_ns,
             info.st_ctime_ns,
         )
-        if previous is not None and previous.metadata == metadata:
+        if previous is not None and previous.metadata == metadata and not previous.recheck:
             return previous
+        # Take the time before reading. A file read shortly after its last change
+        # must be read again on the next poll, even if its metadata stays the same.
+        started = time.time_ns()
+        # On Windows, ctime can be the creation time, so also consider mtime.
+        latest = max(info.st_ctime_ns, info.st_mtime_ns) if os.name == "nt" else info.st_ctime_ns
+        recheck = started - latest <= _RECHECK_NS
         digest = hashlib.sha256()
         with os.fdopen(os.open(path, _READ), "rb") as stream:
             if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                 return _File()
             for block in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(block)
-        return _File(metadata, digest.digest())
+        return _File(metadata, digest.digest(), recheck)
     except (OSError, ValueError):
         return _File()
 
