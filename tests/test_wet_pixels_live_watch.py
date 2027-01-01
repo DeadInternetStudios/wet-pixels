@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -45,14 +46,47 @@ class LiveWatch(unittest.TestCase):
         self.assertFalse(watch.changed())
         self.file("replacement.png").replace(art)
         self.assertFalse(watch.changed())
-        with patch("wet_pixels.live_watch.hashlib.sha256", wraps=hashlib.sha256) as sha256:
-            self.assertFalse(watch.changed())
-        sha256.assert_not_called()
         before = art.stat()
         art.write_bytes(b"other")
         os.utime(art, ns=(before.st_atime_ns, before.st_mtime_ns))
         self.assertTrue(watch.changed())
         self.assertFalse(watch.changed())
+
+        # Once the timestamps have settled, verify the contents one last time
+        # and then rely on metadata without hashing unchanged files again.
+        later = time.time_ns() + 3_000_000_000
+        with patch("time.time_ns", return_value=later):
+            self.assertFalse(watch.changed())
+            with patch("wet_pixels.live_watch.hashlib.sha256", wraps=hashlib.sha256) as sha256:
+                self.assertFalse(watch.changed())
+            sha256.assert_not_called()
+
+    def test_detects_content_changes_when_filesystem_timestamps_do_not_change(self):
+        initial_plan = b'{"backdrop": "hero.png"}'
+        changed_plan = b'{"backdrop": "city.png"}'
+        real_lstat = Path.lstat
+        for name in ("art", "plan"):
+            for elapsed in (0, 3_000_000_000):
+                with self.subTest(changed=name, elapsed=elapsed):
+                    self.plan.write_bytes(initial_plan)
+                    art = self.file("hero.png")
+                    frozen = {path: real_lstat(path) for path in (self.plan, art)}
+
+                    def coarse_lstat(item):
+                        return frozen[item] if item in frozen else real_lstat(item)
+
+                    now = time.time_ns()
+                    target = art if name == "art" else self.plan
+                    first = target.read_bytes()
+                    with patch.object(Path, "lstat", coarse_lstat):
+                        with patch("time.time_ns", return_value=now) as clock:
+                            watch = self.watch()
+                            target.write_bytes(first)
+                            self.assertFalse(watch.changed())
+                            target.write_bytes(b"other" if name == "art" else changed_plan)
+                            clock.return_value = now + elapsed
+                            self.assertTrue(watch.changed())
+                            self.assertFalse(watch.changed())
 
     def test_tracks_references_and_recovers_after_plan_errors(self):
         watch = self.watch()
