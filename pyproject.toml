@@ -28,7 +28,6 @@ wet_pixels = [
     "addons/wet_pixels/**/*",
     "compat_020/README.md",
     "compat_020/manifest.json",
-    "compat_020/capture.gd",
     "compat_020/stage*.gd",
     "compat_020/stage*.gdshader",
     "compat_020/stage*.gdshaderinc",
