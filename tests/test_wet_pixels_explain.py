@@ -5,8 +5,9 @@ import sys
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -110,3 +111,56 @@ class Explain(unittest.TestCase):
         self.assertEqual(explain.trace(self.plan, 132, 56, ms=5600, light=False)["actor"], "front")
         with self.assertRaises(ValueError):
             explain.trace(self.plan, -1, 0, light=False)
+
+    def test_origin_uses_posix_file_paths(self):
+        sub = self.root / "sub"
+        sub.mkdir()
+        dot = sub / "dot.png"
+        Image.new("RGBA", (1, 1), (10, 20, 30, 255)).save(dot)
+        nested = sub / "maple-source"
+        Drawing.load(self.source).save(nested)
+
+        # POSIX-style relative paths (both single PNG and layered drawing).
+        self.data = {
+            "size": [20, 20],
+            "horizon": 4,
+            "actors": [{"name": "dot", "source": "sub/dot.png", "at": [10, 12]}],
+            "lights": [],
+        }
+        self.save()
+        info = explain.trace(self.plan, 10, 11, light=False)
+        self.assertEqual(info["file"], "sub/dot.png")
+
+        self.actor.update(source="sub/maple-source", motion=self.tracks.name)
+        self.data = {"size": [160, 96], "actors": [self.actor], "wind": 1, "lights": []}
+        self.save()
+        info = explain.trace(self.plan, 114, 28, ms=5600, light=False)
+        self.assertEqual(info["file"], "sub/maple-source/layers/tips/0000.png")
+
+        # Windows-style paths (verified cross-platform via PureWindowsPath).
+        class WindowsBase:
+            def __init__(self, root):
+                self.root = root
+
+            def __truediv__(self, other):
+                return self.root.joinpath(*other.parts)
+
+        base = WindowsBase(self.root)
+        with patch.object(explain, "Path", PureWindowsPath):
+            png_info = {"pose": 0, "source": [0, 0]}
+            explain._origin(
+                png_info,
+                {"actors": [{"name": "dot", "source": r"sub\dot.png"}]},
+                base,
+                {"name": "dot"},
+            )
+            self.assertEqual(png_info["file"], "sub/dot.png")
+
+            dir_info = {"pose": 0, "part": "tips", "source": [16, 27]}
+            explain._origin(
+                dir_info,
+                {"actors": [{"name": "maple", "source": r"sub\maple-source"}]},
+                base,
+                {"name": "maple"},
+            )
+            self.assertEqual(dir_info["file"], "sub/maple-source/layers/tips/0000.png")

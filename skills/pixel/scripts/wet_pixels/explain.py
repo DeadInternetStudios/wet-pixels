@@ -218,7 +218,7 @@ def _origin(info, plan, base, face):
     if "source" not in actor:
         return
     path = Path(actor["source"])
-    info["file"] = str(path)
+    info["file"] = path.as_posix()
     if (base / path).is_dir():
         record = read_json(base / path / "drawing.json")
         layers = record["layers"]
@@ -255,7 +255,7 @@ def _origin(info, plan, base, face):
             if (not color or not color[3]) and "part" not in info:
                 continue
             info.update(
-                file=str(file),
+                file=file.as_posix(),
                 part=layer["name"],
                 source=point,
                 ink=hex_color(color) if color and color[3] else None,
