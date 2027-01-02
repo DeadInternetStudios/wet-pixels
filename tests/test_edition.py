@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from wet_pixels import edition
@@ -293,6 +294,21 @@ class EditionTests(unittest.TestCase):
             reports,
             [{"added": 2, "updated": 0, "unchanged": 0}, {"added": 0, "updated": 0, "unchanged": 2}],
         )
+
+    def test_windows_stat_check_uses_birth_time_when_fstat_ctime_diverges(self):
+        base = dict(st_dev=1, st_ino=2, st_mode=stat.S_IFREG | 0o644, st_size=12, st_mtime_ns=200)
+        lstat_info = SimpleNamespace(**base, st_ctime_ns=100, st_birthtime_ns=100)
+        fstat_info = SimpleNamespace(**base, st_ctime_ns=200, st_birthtime_ns=100)
+        replaced_info = SimpleNamespace(**base, st_ctime_ns=200, st_birthtime_ns=150)
+
+        with patch.object(edition.os, "name", "nt"):
+            edition._expect(fstat_info, lstat_info, self.receipt)
+            with self.assertRaisesRegex(edition.PublishError, "changed during publish"):
+                edition._expect(replaced_info, lstat_info, self.receipt)
+
+        with patch.object(edition.os, "name", "posix"):
+            with self.assertRaisesRegex(edition.PublishError, "changed during publish"):
+                edition._expect(fstat_info, lstat_info, self.receipt)
 
 
 if __name__ == "__main__":

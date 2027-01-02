@@ -109,6 +109,14 @@ def _identity(info: os.stat_result) -> tuple:
     return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns
 
 
+def _stamp_ns(info: os.stat_result) -> int:
+    # On Windows (Python 3.12+), lstat() reports creation time in st_ctime_ns
+    # whereas fstat() reports NTFS change time; st_birthtime_ns agrees on both.
+    if os.name == "nt":
+        return getattr(info, "st_birthtime_ns", info.st_ctime_ns)
+    return info.st_ctime_ns
+
+
 def _expect(current: os.stat_result | None, expected: os.stat_result | None, path: Path) -> None:
     if current is None and expected is None:
         return
@@ -116,7 +124,7 @@ def _expect(current: os.stat_result | None, expected: os.stat_result | None, pat
         current is None
         or expected is None
         or _identity(current) != _identity(expected)
-        or current.st_ctime_ns != expected.st_ctime_ns
+        or _stamp_ns(current) != _stamp_ns(expected)
     ):
         raise PublishError(f"edition path changed during publish: {path}")
 
