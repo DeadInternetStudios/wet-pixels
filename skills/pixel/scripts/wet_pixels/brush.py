@@ -108,7 +108,7 @@ class Brush:
 
     def rows(self, x, y, pattern, *, key=None):
         """Dot and space leave the old cell alone. A tilde erases it."""
-        lines = pattern.strip("\n").splitlines() if isinstance(pattern, str) else pattern
+        lines = pattern.strip("\r\n").splitlines() if isinstance(pattern, str) else pattern
         if not isinstance(lines, (list, tuple)) or not lines or not all(isinstance(s, str) for s in lines):
             raise ValueError("Provide pixel rows as a string or list of strings")
         x, y = point((x, y))

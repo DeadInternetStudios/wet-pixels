@@ -12,6 +12,11 @@ class TestPixelGrid(unittest.TestCase):
         self.b = Brush(Image.new("RGBA", (7, 5)), {"a": "#795844", "b": "#4798a1", "white": "#ffffff"})
         self.b.rows(1, 1, ["aa..b", ".a.ab", "..aab"])
 
+    def test_multiline_stamp_ignores_wrapping_crlf_without_trimming_spaces(self):
+        self.b.rows(0, 3, "\r\n a\r\nb.\r\n")
+        self.assertEqual(self.b.at(1, 3), self.b.color("a"))
+        self.assertEqual(self.b.at(0, 4), self.b.color("b"))
+
     def test_roundtrip(self):
         for i in range(7):
             self.b.image.putpixel((i, 0), (i, i * 23, 200, i**2))
