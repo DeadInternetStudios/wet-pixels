@@ -50,4 +50,4 @@ Plans using the original viewer keep it. A regression test compares every byte o
 
 The [installation guide](install.md) covers the source, Python program, Godot add-on and agent skill for Claude Code and Codex. The source archive includes three films, the [screenshots](../README.md#screenshots), the visual index, examples and tests. The Godot game runs without Python. Use the Compatibility renderer in Godot 4.8 stable. Lit captures require a graphics device.
 
-The software and documentation use the [MIT license](../LICENSE). The [Sprite Fusion MIT notice](../skills/pixel/scripts/wet_pixels/addons/wet_pixels/SPRITE_FUSION_LICENSE.txt) travels with all four ZIPs. See [credits and artwork terms](../NOTICE.md) for the films and the ZeggyGames character pack. The release contains no character sheets from that pack.
+The software and documentation use the [MIT license](../LICENSE). The [Sprite Fusion MIT notice](../skills/pixel/scripts/wet_pixels/addons/wet_pixels/SPRITE_FUSION_LICENSE.txt) travels with all four ZIPs. See [credits and artwork terms](../NOTICE.md) for the films.
