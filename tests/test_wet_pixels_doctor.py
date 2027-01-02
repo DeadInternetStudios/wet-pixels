@@ -4,6 +4,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 import os
+import re
 from pathlib import Path
 from shutil import copytree, ignore_patterns
 import subprocess
@@ -149,6 +150,8 @@ class DoctorTests(unittest.TestCase):
         (addon / "stage_compose.gd").unlink()
         (addon / "live.tscn").unlink()
         (addon / "stage_fabric.gd").unlink()
+        (addon / "landscape/canopy.gd").unlink()
+        (addon / "landscape/shed.gd").unlink()
         changed = addon / "stage_weather.gdshaderinc"
         changed.write_bytes(b"local edit\n")
         before = {path: path.read_bytes() for path in project.rglob("*") if path.is_file()}
@@ -157,13 +160,22 @@ class DoctorTests(unittest.TestCase):
         self.assertFalse(status["addon_matches"])
         self.assertEqual(
             status["addon_missing"],
-            ["live.tscn", "stage.gdshaderinc", "stage_compose.gd", "stage_fabric.gd"],
+            [
+                "landscape/canopy.gd",
+                "landscape/shed.gd",
+                "live.tscn",
+                "stage.gdshaderinc",
+                "stage_compose.gd",
+                "stage_fabric.gd",
+            ],
         )
         self.assertEqual(status["addon_different"], ["stage_weather.gdshaderinc"])
         self.assertEqual({path: path.read_bytes() for path in project.rglob("*") if path.is_file()}, before)
 
     def test_relocated_package_reports_missing_stage_and_web_runtime_files(self):
         missing = [
+            "addons/wet_pixels/landscape/canopy.gd",
+            "addons/wet_pixels/landscape/shed.gd",
             "addons/wet_pixels/live.gd",
             "addons/wet_pixels/stage.gdshaderinc",
             "addons/wet_pixels/stage_compose.gd",
@@ -201,6 +213,13 @@ class DoctorTests(unittest.TestCase):
         self.assertFalse(report["ok"])
         self.assertEqual(report["bundle"]["missing"], missing)
         self.assertIn("Re-extract", doctor.summary(report))
+
+    def test_landscape_entry_preloads_are_inventoried(self):
+        source = PACKAGE / "addons/wet_pixels/landscape/landscape.gd"
+        loaded = re.findall(r'preload\("([^"]+)"\)', source.read_text(encoding="utf-8"))
+        self.assertTrue(loaded)
+        missing = [name for name in loaded if f"landscape/{name}" not in doctor._ADDON_FILES]
+        self.assertEqual(missing, [])
 
     def test_web_check_reports_missing_export_module(self):
         with patch.dict(sys.modules, {"wet_pixels.web_export": None}):
