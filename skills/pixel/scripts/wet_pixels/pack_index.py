@@ -261,7 +261,7 @@ def _skip(report, member_id, error):
     report["skipped"].append({"id": member_id, "reason": reason})
 
 
-def _catalog_zip(report, source, prefix=""):
+def _catalog_zip(report, source, prefix="", *, images=True):
     try:
         with _archive(source) as archive:
             name_of = attrgetter("orig_filename")
@@ -274,6 +274,8 @@ def _catalog_zip(report, source, prefix=""):
                     if next(group, None) is not None:
                         raise ValueError("duplicate ZIP member name")
                     suffix = _zip_kind(info)
+                    if suffix == ".png" and not images:
+                        continue
                     if suffix == ".png":
                         _zip_limit(info)
                         cost = max(info.file_size, info.compress_size)
@@ -350,6 +352,30 @@ def catalog(source: Path) -> dict:
         if original != asset["id"]:
             asset["duplicate_of"] = original
     return report
+
+
+def sidecars(source: Path, member: str) -> list[str]:
+    """List timing file IDs in the selected member's folder or ZIP without reading images."""
+    with _source(source) as (disk, kind):
+        report = {"documents": [], "sidecars": [], "skipped": []}
+        if kind == "zip":
+            _catalog_zip(report, disk, images=False)
+        elif kind == "directory":
+            local, separator, _ = member.partition("!")
+            parts = _parts(_disk_path(local))
+            if separator:
+                with _walk_to(disk, parts) as archive:
+                    _catalog_zip(report, archive, local + "!", images=False)
+            else:
+                prefix = member[: member.rfind("/") + 1]
+                with _walk_to(disk, parts[:-1]) as folder, folder.directory() as directory:
+                    with os.scandir(folder.path if directory is None else directory) as entries:
+                        return sorted(
+                            prefix + _disk_id(entry.name)
+                            for entry in entries
+                            if _suffix(entry.name) in _SIDECARS and entry.is_file(follow_symlinks=False)
+                        )
+    return sorted(row["id"] for row in report["sidecars"])
 
 
 def _read_disk(source):

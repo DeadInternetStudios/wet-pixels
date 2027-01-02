@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pixel" / "scripts"))
-from wet_pixels.pack_index import catalog, read_png, read_sidecar
+from wet_pixels.pack_index import catalog, read_png, read_sidecar, sidecars
 
 
 def png(size, color):
@@ -186,6 +186,45 @@ class PackIndexTests(unittest.TestCase):
             catalog(self.pack / "linked")
         with self.assertRaisesRegex(ValueError, "symlink"):
             catalog(self.pack / "linked" / "art.png")
+
+    def test_sidecars_match_the_catalog_for_one_folder_or_archive(self):
+        for folder in ("", "set!100%", "set!100%/deeper", "other"):
+            shelf = self.pack / folder
+            shelf.mkdir(exist_ok=True)
+            for name in ("hero!%.png", "hero!%.json", "hero!%.ASE", "notes.txt"):
+                (shelf / name).write_bytes(self.hero)
+        archive = self.pack / "set!100%" / "Art!.zip"
+        with zipfile.ZipFile(archive, "w") as pack:
+            for name in ("README.txt", "a/hero.png", "a/hero.json", "b/hero.aseprite"):
+                pack.writestr(name, self.hero)
+
+        rows = [row["id"] for row in catalog(self.pack)["sidecars"]]
+        for folder in ("", "set%21100%25/", "set%21100%25/deeper/"):
+            member = folder + "hero%21%25.png"
+            with self.subTest(member=member):
+                expected = [i for i in rows if "!" not in i and i[: i.rfind("/") + 1] == folder]
+                self.assertEqual(len(expected), 2)
+                self.assertEqual(sidecars(self.pack, member), expected)
+        prefix = "set%21100%25/Art%21.zip!"
+        self.assertEqual(
+            sidecars(self.pack, prefix + "a/hero.png"), [i for i in rows if i.startswith(prefix)]
+        )
+        self.assertEqual(
+            sidecars(archive, "a/hero.png"), [row["id"] for row in catalog(archive)["sidecars"]]
+        )
+        self.assertEqual(sidecars(self.pack / "hero!%.png", "hero!%.png"), [])
+
+    def test_sidecars_leave_out_symlinks(self):
+        outside = self.root / "art.json"
+        outside.write_bytes(b"{}")
+        (self.pack / "art.ase").write_bytes(b"aseprite data")
+        try:
+            (self.pack / "art.json").symlink_to(outside)
+        except OSError as error:
+            if os.name != "nt":
+                raise
+            self.skipTest(f"symlink creation unavailable: {error}")
+        self.assertEqual(sidecars(self.pack, "art.png"), ["art.ase"])
 
     @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFO creation unavailable")
     def test_regular_file_requirement_prevents_opening_a_pipe(self):

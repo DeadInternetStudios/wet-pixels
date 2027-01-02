@@ -10,13 +10,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/pixel/scripts"))
-from wet_pixels import cli
+from wet_pixels import cli, pack_index
 
 
 def tree(root):
@@ -114,6 +115,32 @@ class StageWorkflow(unittest.TestCase):
         self.assertEqual(before, archive.read_bytes())
         self.assertNotIn(b"Private Pack.zip", (self.synced / "stage.tscn").read_bytes())
         self.assertFalse((self.root / "sample").exists())
+
+    def test_member_plan_finds_its_timing_without_reading_other_pngs(self):
+        def timing(ms):
+            cels = [{"frame": {"x": x, "y": 0, "w": 16, "h": 16}, "duration": ms} for x in (0, 16)]
+            return json.dumps({"frames": cels})
+
+        library = self.root / "Library"
+        for folder, ms in (("hero", 70), ("other", 90)):
+            (library / folder).mkdir(parents=True)
+            shutil.copyfile(self.source, library / folder / "Walk.png")
+            (library / folder / "Walk.json").write_text(timing(ms))
+        with ZipFile(library / "hero" / "Extra.zip", "w") as z:
+            z.writestr("LICENSE", "Terms")
+            for folder, ms in (("pack", 110), ("else", 130)):
+                z.write(self.source, folder + "/Walk.png")
+                z.writestr(folder + "/Walk.json", timing(ms))
+        for member, found, duration in (
+            ("other/Walk.png", "other/Walk.json", 180),
+            ("hero/Extra.zip!pack/Walk.png", "hero/Extra.zip!pack/Walk.json", 220),
+        ):
+            plan = self.root / f"{duration}.json"
+            scanner = patch.object(pack_index, "_add_png", wraps=pack_index._add_png)
+            with self.subTest(member=member), scanner as scan:
+                report = self.call("plan", library, "--member", member, "-o", plan)
+                self.assertEqual((report["timing"], report["duration_ms"]), (found, duration))
+                scan.assert_not_called()
 
     def test_reject_ambiguous_pack_or_timing_and_accept_explicit_overrides(self):
         shutil.copyfile(self.source, self.pack / "idle.png")
