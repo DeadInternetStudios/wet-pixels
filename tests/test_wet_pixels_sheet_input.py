@@ -161,7 +161,7 @@ class LowBitGrayscaleTransparencyTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.expected = [
             (0, 0, 0, 255),
             (85, 85, 85, 0),
