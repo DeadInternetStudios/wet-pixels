@@ -7,7 +7,7 @@ import os
 from pathlib import Path, PurePosixPath
 
 from . import files, stage
-from .pack_index import catalog
+from .pack_index import catalog, sidecars
 from .stage_interaction import MAX_CELLS
 from .stage_paint import Atlas, cutout
 from .vault import slug, write_json
@@ -44,14 +44,13 @@ def _input(path, base, member, timing, cell, count, ms, pivot):
         or path.suffix.lower() == ".zip"
     )
     if pack:
-        index = catalog(path) if auto or member is None else None
         if member is None:
-            assets = index["assets"]
+            assets = catalog(path)["assets"]
             if len(assets) != 1:
                 raise ValueError(f"Found {len(assets)} PNGs. Run catalog and choose one with --member.")
             member = assets[0]["id"]
         if auto:
-            timing = _match(member, [item["id"] for item in index["sidecars"]])
+            timing = _match(member, sidecars(path, member))
     elif auto and path.is_file() and path.suffix.lower() == ".png":
         match = _match(
             path.name,
