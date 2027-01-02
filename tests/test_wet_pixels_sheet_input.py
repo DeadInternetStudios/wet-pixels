@@ -4,6 +4,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 from zipfile import ZipFile
@@ -135,6 +136,58 @@ class Sheets(unittest.TestCase):
         for holds in [[1], [0, 20], [True, 100]]:
             with self.assertRaises(ValueError):
                 sheet_input.load(self.png, cell=[6, 6], ms=holds)
+
+
+def _png_chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+
+def _low_bit_gray_trns_png(depth):
+    if depth == 2:
+        packed, key = b"\x1b", 1
+    else:
+        packed, key = b"\x05\xaf", 5
+    header = struct.pack(">IIBBBBB", 4, 1, depth, 0, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", header)
+        + _png_chunk(b"tRNS", struct.pack(">H", key))
+        + _png_chunk(b"IDAT", zlib.compress(b"\x00" + packed))
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+class LowBitGrayscaleTransparencyTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.expected = [
+            (0, 0, 0, 255),
+            (85, 85, 85, 0),
+            (170, 170, 170, 255),
+            (255, 255, 255, 255),
+        ]
+
+    def assert_imported_pixels(self, doc):
+        image = doc.layers[0].images[0]
+        self.assertEqual(image.mode, "RGBA")
+        self.assertEqual([image.getpixel((x, 0)) for x in range(4)], self.expected)
+
+    def test_direct_import_preserves_grayscale_trns_transparency(self):
+        for depth in (2, 4):
+            with self.subTest(depth=depth):
+                path = self.root / f"gray-{depth}.png"
+                path.write_bytes(_low_bit_gray_trns_png(depth))
+                self.assert_imported_pixels(sheet_input.load(path))
+
+    def test_zip_member_import_preserves_grayscale_trns_transparency(self):
+        for depth in (2, 4):
+            with self.subTest(depth=depth):
+                archive = self.root / f"gray-{depth}.zip"
+                with ZipFile(archive, "w") as pack:
+                    pack.writestr("sprite.png", _low_bit_gray_trns_png(depth))
+                self.assert_imported_pixels(sheet_input.load(archive, member="sprite.png"))
 
 
 if __name__ == "__main__":

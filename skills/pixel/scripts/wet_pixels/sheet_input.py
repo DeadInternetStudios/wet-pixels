@@ -11,7 +11,7 @@ from PIL import Image
 
 from . import files
 from .brush import integer, point
-from .drawing import Drawing, _budget, read_png
+from .drawing import Drawing, _budget, _png_bit_depth, _rgba, read_png
 
 
 def _ase(data):
@@ -101,11 +101,12 @@ def packed_image(source, member):
         return read_png(Path(source))
     from .pack_index import read_png as select
 
-    with Image.open(BytesIO(select(Path(source), member))) as im:
+    data = select(Path(source), member)
+    with Image.open(BytesIO(data)) as im:
         if im.format != "PNG" or getattr(im, "n_frames", 1) != 1:
             raise ValueError("Choose one static PNG or a PNG sheet")
         _budget(*im.size, 1, 1)
-        return im.convert("RGBA")
+        return _rgba(im, _png_bit_depth(data[:25]))
 
 
 def load(source, *, member=None, timing=None, cell=None, count=None, pivot=None, ms=None, clip="idle"):

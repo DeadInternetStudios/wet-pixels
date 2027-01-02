@@ -30,9 +30,27 @@ def _budget(w, h, count, layers):
         raise ValueError("Split this drawing into smaller assets or clips")
 
 
+def _png_bit_depth(header):
+    if len(header) >= 25 and header[:8] == b"\x89PNG\r\n\x1a\n":
+        return header[24]
+    return None
+
+
+def _rgba(image, bit_depth):
+    if bit_depth in (2, 4) and image.mode == "L" and "transparency" in image.info:
+        sample = image.info["transparency"]
+        maximum = (1 << bit_depth) - 1
+        if type(sample) is not int or not 0 <= sample <= maximum:
+            raise ValueError("invalid grayscale transparency key")
+        image.info["transparency"] = sample * 255 // maximum
+    return image.convert("RGBA")
+
+
 def read_png(path, size=None, *, max_side=None):
     if path.is_symlink():
         raise ValueError(f"Expected a local PNG at {path}")
+    with path.open("rb") as stream:
+        bit_depth = _png_bit_depth(stream.read(25))
     with Image.open(path) as source:
         if source.format != "PNG" or getattr(source, "n_frames", 1) != 1:
             raise ValueError(f"Use a static PNG for {path.name}")
@@ -41,7 +59,7 @@ def read_png(path, size=None, *, max_side=None):
         if max_side is not None and max(source.size) > max_side:
             raise ValueError(f"Choose a PNG at most {max_side} × {max_side} for {path.name}")
         _budget(*source.size, 1, 1)
-        return source.convert("RGBA")
+        return _rgba(source, bit_depth)
 
 
 @dataclass
