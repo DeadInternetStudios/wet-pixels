@@ -5,10 +5,12 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
+from unittest.mock import patch
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pixel" / "scripts"))
-from wet_pixels.vault import Conflict, canonical, read_json, slug, write_json
+from wet_pixels import files
+from wet_pixels.vault import _LOCK_FILE, Conflict, canonical, read_json, slug, write_json
 
 
 class VaultTests(unittest.TestCase):
@@ -123,3 +125,25 @@ class VaultTests(unittest.TestCase):
         self.assertEqual(len(winners), 1)
         self.assertEqual(read_json(self.path), {"version": winners[0]})
         self.assertEqual(list(self.path.parent.glob(".wet-pixels-*.tmp")), [])
+
+    def test_publish_removes_windows_write_lock_files(self):
+        out = self.path.parent / "published"
+        with files.publish(out) as stage:
+            write_json(stage / "data.json", {"ok": True}, expected=None)
+            nested = stage / "nested"
+            nested.mkdir()
+            write_json(nested / "child.json", {"nested": True}, expected=None)
+        self.assertEqual(sorted(p.name for p in out.iterdir()), ["data.json", "nested"])
+        self.assertEqual(sorted(p.name for p in (out / "nested").iterdir()), ["child.json"])
+        self.assertEqual(list(out.rglob(_LOCK_FILE)), [])
+
+        simulated = self.path.parent / "simulated-nt"
+        with patch.object(files.os, "name", "nt"):
+            with files.publish(simulated) as stage:
+                (stage / "keep.json").write_text("{}", encoding="utf-8")
+                (stage / _LOCK_FILE).write_bytes(b"")
+                nested = stage / "sub"
+                nested.mkdir()
+                (nested / _LOCK_FILE).write_bytes(b"")
+        self.assertEqual(sorted(p.name for p in simulated.iterdir()), ["keep.json", "sub"])
+        self.assertEqual(list(simulated.rglob(_LOCK_FILE)), [])

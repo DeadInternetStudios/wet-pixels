@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from .drawing import Drawing, read_png
 from .brush import Brush, point
+from .vault import _LOCK_FILE
 
 
 def require_new(path):
@@ -26,6 +27,12 @@ def publish(folder):
         stage = Path(tmp) / "drawing"
         stage.mkdir()
         yield stage
+        if os.name == "nt":
+            for root, _, names in os.walk(stage):
+                if _LOCK_FILE in names:
+                    lock = Path(root) / _LOCK_FILE
+                    if not lock.is_symlink() and lock.is_file():
+                        lock.unlink()
         require_new(folder)
         os.rename(stage, folder)
 
