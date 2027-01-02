@@ -5,6 +5,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
+from types import SimpleNamespace
 from unittest.mock import patch
 
 
@@ -138,7 +139,8 @@ class VaultTests(unittest.TestCase):
         self.assertEqual(list(out.rglob(_LOCK_FILE)), [])
 
         simulated = self.path.parent / "simulated-nt"
-        with patch.object(files.os, "name", "nt"):
+        windows = SimpleNamespace(name="nt", walk=os.walk, rename=os.rename)
+        with patch.object(files, "os", windows):
             with files.publish(simulated) as stage:
                 (stage / "keep.json").write_text("{}", encoding="utf-8")
                 (stage / _LOCK_FILE).write_bytes(b"")
