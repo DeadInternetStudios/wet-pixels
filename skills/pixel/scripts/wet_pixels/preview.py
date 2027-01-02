@@ -99,10 +99,9 @@ def _indexed(frames):
     else:
         palette = bytes(v for color in colors for v in color)
         for im in frames:
-            own = im.quantize(colors=256, dither=Image.Dither.NONE)
-            table = own.getpalette()
-            lut = [colors.get(tuple(table[i : i + 3]), 0) for i in range(0, len(table), 3)]
-            result = Image.frombytes("P", im.size, own.tobytes().translate(bytes(lut).ljust(256, b"\0")))
+            it = iter(im.tobytes())
+            indexed = bytes(map(colors.__getitem__, zip(it, it, it)))
+            result = Image.frombytes("P", im.size, indexed)
             result.putpalette(palette)
             yield result
         return

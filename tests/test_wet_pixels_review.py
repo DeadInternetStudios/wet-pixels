@@ -102,6 +102,30 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(decoded.convert("RGB").getpixel((1, 0)), (65, 65, 65))
             self.assertEqual(sum(f.info["duration"] for f in ImageSequence.Iterator(decoded)), 270)
 
+    def test_gif_exact_palette_preserves_close_shades_without_quantizer_collisions(self):
+        path = self.root / "shades.gif"
+        shades = [
+            (64, 64, 64),
+            (65, 65, 65),
+            (64, 64, 66),
+            (64, 64, 68),
+            (10, 20, 24),
+            (10, 20, 25),
+            (10, 20, 26),
+            (10, 20, 28),
+        ]
+        first = Image.new("RGBA", (len(shades), 2), (255, 255, 255, 255))
+        second = first.copy()
+        for x, rgb in enumerate(shades):
+            first.putpixel((x, 0), (*rgb, 255))
+            second.putpixel((x, 1), (*shades[-(x + 1)], 255))
+        movie(path, [first, second], [50, 50], size=first.size)
+        with Image.open(path) as decoded:
+            self.assertEqual(decoded.n_frames, 2)
+            for i, expected in enumerate((first, second)):
+                decoded.seek(i)
+                self.assertEqual(decoded.convert("RGB").tobytes(), expected.convert("RGB").tobytes())
+
     def test_decline_clipped_gif_and_bad_index_without_leaving_partial_file(self):
         self.doc.frames[1].ms = 1
         for ext, frame in ((".gif", None), (".png", 40)):
